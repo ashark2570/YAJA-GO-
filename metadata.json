@@ -1,0 +1,6 @@
+{
+  "name": "야자메이트 (YAJA MATE)",
+  "description": "1학년 5반 야간자율학습 통합 관리 시스템",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

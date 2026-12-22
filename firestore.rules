@@ -1,0 +1,360 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net (Default-Deny Catch-All)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------------------------------------------------------
+    // Global Hardened Primitives
+    // ---------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'programer.shark.a@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isClassMember() {
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/usersPrivate/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/usersPrivate/$(request.auth.uid)).data.classId == 'class105';
+    }
+
+    // ---------------------------------------------------------
+    // Validation Blueprints
+    // ---------------------------------------------------------
+    function isValidAdminUser(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'grantedBy', 'createdAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'grantedBy', 'createdAt']) &&
+        isValidId(data.uid) &&
+        data.uid == uid &&
+        data.email is string &&
+        data.email.size() >= 3 &&
+        data.email.size() <= 128 &&
+        isValidId(data.grantedBy) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidUserPrivate(data, uid) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'linkedUserId', 'classId', 'role', 'customPw', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'linkedUserId', 'classId', 'role', 'customPw', 'createdAt', 'updatedAt']) &&
+        isValidId(data.uid) &&
+        data.uid == uid &&
+        data.email is string &&
+        data.email.size() >= 3 &&
+        data.email.size() <= 128 &&
+        data.displayName is string &&
+        data.displayName.size() >= 1 &&
+        data.displayName.size() <= 60 &&
+        data.linkedUserId is string &&
+        data.linkedUserId.size() >= 1 &&
+        data.linkedUserId.size() <= 32 &&
+        data.linkedUserId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.classId == 'class105' &&
+        data.role in ['student', 'teacher'] &&
+        data.customPw is string &&
+        data.customPw.size() >= 4 &&
+        data.customPw.size() <= 64 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidAnnouncement(ann) {
+      return ann is map &&
+        ann.keys().hasAll(['mode', 'customText', 'isCancelled']) &&
+        ann.keys().hasOnly(['mode', 'customText', 'isCancelled']) &&
+        ann.mode in ['chapel_normal', 'chapel_cancelled', 'custom'] &&
+        ann.customText is string &&
+        ann.customText.size() <= 500 &&
+        ann.isCancelled is bool;
+    }
+
+    function isValidClassSetting(data, settingId) {
+      return data.keys().hasAll(['settingId', 'announcement', 'seatingSeats', 'updatedByUid', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['settingId', 'announcement', 'seatingSeats', 'updatedByUid', 'createdAt', 'updatedAt']) &&
+        data.settingId == 'class105' &&
+        data.settingId == settingId &&
+        isValidAnnouncement(data.announcement) &&
+        data.seatingSeats is list &&
+        data.seatingSeats.size() > 0 &&
+        data.seatingSeats.size() <= 40 &&
+        data.seatingSeats[0] is string &&
+        data.seatingSeats[0].size() <= 32 &&
+        isValidId(data.updatedByUid) &&
+        data.updatedByUid == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDayPlan(dp) {
+      return dp is map &&
+        dp.keys().hasAll(['p1', 'p2', 'note']) &&
+        dp.keys().hasOnly(['p1', 'p2', 'note']) &&
+        dp.p1 is bool &&
+        dp.p2 is bool &&
+        dp.note is string &&
+        dp.note.size() <= 200;
+    }
+
+    function isValidPlanner(pl) {
+      return pl is map &&
+        pl.keys().hasAll(['status', 'teacherNote', 'days', 'dailyAttendance']) &&
+        pl.keys().hasOnly(['status', 'teacherNote', 'days', 'dailyAttendance']) &&
+        pl.status in ['approved', 'pending', 'rejected'] &&
+        pl.teacherNote is string &&
+        pl.teacherNote.size() <= 200 &&
+        pl.days is map &&
+        pl.days.keys().hasAll(['월', '화', '수', '목', '금']) &&
+        pl.days.keys().hasOnly(['월', '화', '수', '목', '금']) &&
+        isValidDayPlan(pl.days['월']) &&
+        isValidDayPlan(pl.days['화']) &&
+        isValidDayPlan(pl.days['수']) &&
+        isValidDayPlan(pl.days['목']) &&
+        isValidDayPlan(pl.days['금']) &&
+        pl.dailyAttendance is map &&
+        pl.dailyAttendance.keys().hasAll(['월', '화', '수', '목', '금']) &&
+        pl.dailyAttendance.keys().hasOnly(['월', '화', '수', '목', '금']) &&
+        pl.dailyAttendance['월'] in ['present', 'early', 'absent'] &&
+        pl.dailyAttendance['화'] in ['present', 'early', 'absent'] &&
+        pl.dailyAttendance['수'] in ['present', 'early', 'absent'] &&
+        pl.dailyAttendance['목'] in ['present', 'early', 'absent'] &&
+        pl.dailyAttendance['금'] in ['present', 'early', 'absent'];
+    }
+
+    function isValidStudyLogs(logs) {
+      return logs is map &&
+        logs.keys().hasAll(['국어', '수학', '영어', '탐구', '기타']) &&
+        logs.keys().hasOnly(['국어', '수학', '영어', '탐구', '기타']) &&
+        logs['국어'] is int && logs['국어'] >= 0 && logs['국어'] <= 100000 &&
+        logs['수학'] is int && logs['수학'] >= 0 && logs['수학'] <= 100000 &&
+        logs['영어'] is int && logs['영어'] >= 0 && logs['영어'] <= 100000 &&
+        logs['탐구'] is int && logs['탐구'] >= 0 && logs['탐구'] <= 100000 &&
+        logs['기타'] is int && logs['기타'] >= 0 && logs['기타'] <= 100000;
+    }
+
+    function isValidStudentNotice(n) {
+      return n is map &&
+        n.keys().hasAll(['approved', 'scopeLabel', 'reply']) &&
+        n.keys().hasOnly(['approved', 'scopeLabel', 'reply']) &&
+        n.approved is bool &&
+        n.scopeLabel is string &&
+        n.scopeLabel.size() <= 120 &&
+        n.reply is string &&
+        n.reply.size() <= 300;
+    }
+
+    function isValidTodos(todos) {
+      return todos is list &&
+        todos.size() <= 60 &&
+        (todos.size() == 0 || (
+          todos[0] is map &&
+          todos[0].keys().hasAll(['id', 'text', 'done']) &&
+          todos[0].keys().hasOnly(['id', 'text', 'done']) &&
+          todos[0].id is string &&
+          todos[0].id.size() <= 64 &&
+          todos[0].text is string &&
+          todos[0].text.size() <= 200 &&
+          todos[0].done is bool
+        ));
+    }
+
+    function isValidStudentRecord(data, studentId) {
+      return data.keys().hasAll(['id', 'classId', 'ownerUid', 'updatedByUid', 'name', 'grade', 'classNum', 'number', 'classLabel', 'planner', 'studyLogs', 'todos', 'hasNotice', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'classId', 'ownerUid', 'updatedByUid', 'name', 'grade', 'classNum', 'number', 'classLabel', 'planner', 'studyLogs', 'todos', 'hasNotice', 'notice', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.id == studentId &&
+        data.id.size() <= 32 &&
+        data.classId == 'class105' &&
+        isValidId(data.ownerUid) &&
+        isValidId(data.updatedByUid) &&
+        data.updatedByUid == request.auth.uid &&
+        data.name is string &&
+        data.name.size() >= 1 &&
+        data.name.size() <= 60 &&
+        data.grade is int && data.grade >= 1 && data.grade <= 3 &&
+        data.classNum is int && data.classNum >= 1 && data.classNum <= 20 &&
+        data.number is int && data.number >= 1 && data.number <= 99 &&
+        data.classLabel is string &&
+        data.classLabel.size() >= 1 &&
+        data.classLabel.size() <= 40 &&
+        isValidPlanner(data.planner) &&
+        isValidStudyLogs(data.studyLogs) &&
+        isValidTodos(data.todos) &&
+        data.hasNotice is bool &&
+        ((!data.hasNotice && !('notice' in data)) || (data.hasNotice && 'notice' in data && isValidStudentNotice(data.notice))) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCancelRequest(data, requestId) {
+      return data.keys().hasAll(['id', 'classId', 'ownerUid', 'studentId', 'studentName', 'day', 'scope', 'scopeLabel', 'reason', 'createdAtLabel', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['id', 'classId', 'ownerUid', 'studentId', 'studentName', 'day', 'scope', 'scopeLabel', 'reason', 'createdAtLabel', 'createdAt', 'updatedAt']) &&
+        isValidId(data.id) &&
+        data.id == requestId &&
+        data.id.size() <= 64 &&
+        data.classId == 'class105' &&
+        isValidId(data.ownerUid) &&
+        isValidId(data.studentId) &&
+        data.studentId.size() <= 32 &&
+        data.studentName is string &&
+        data.studentName.size() >= 1 &&
+        data.studentName.size() <= 60 &&
+        data.day in ['월', '화', '수', '목', '금'] &&
+        data.scope in ['all', 'p1', 'p2'] &&
+        data.scopeLabel is string &&
+        data.scopeLabel.size() >= 1 &&
+        data.scopeLabel.size() <= 120 &&
+        data.reason is string &&
+        data.reason.size() >= 1 &&
+        data.reason.size() <= 500 &&
+        data.createdAtLabel is string &&
+        data.createdAtLabel.size() >= 1 &&
+        data.createdAtLabel.size() <= 16 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // ---------------------------------------------------------
+    // Collection Match Rules
+    // ---------------------------------------------------------
+    match /admins/{uid} {
+      allow get: if isVerifiedUser() && isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(uid) && isValidAdminUser(incoming(), uid) && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(uid) && isValidAdminUser(incoming(), uid) && incoming().uid == existing().uid && incoming().createdAt == existing().createdAt;
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    match /usersPrivate/{uid} {
+      allow get: if isVerifiedUser() && isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isVerifiedUser() && (isAdmin() || resource.data.uid == request.auth.uid);
+      allow create: if isVerifiedUser() &&
+        isValidId(uid) &&
+        isOwner(uid) &&
+        isValidUserPrivate(incoming(), uid) &&
+        (incoming().role == 'student' || isAdmin()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(uid) &&
+        (isOwner(uid) || isAdmin()) &&
+        isValidUserPrivate(incoming(), uid) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isOwner(uid) &&
+            incoming().role == existing().role &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['linkedUserId', 'classId', 'customPw', 'displayName', 'email', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    match /classSettings/{settingId} {
+      allow get: if isVerifiedUser() && isValidId(settingId) && settingId == 'class105' && (isAdmin() || isClassMember());
+      allow list: if isVerifiedUser() && (isAdmin() || (isClassMember() && resource.data.settingId == 'class105'));
+      allow create: if isVerifiedUser() &&
+        isValidId(settingId) &&
+        (isAdmin() || isClassMember()) &&
+        isValidClassSetting(incoming(), settingId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(settingId) &&
+        (isAdmin() || isClassMember()) &&
+        isValidClassSetting(incoming(), settingId) &&
+        incoming().settingId == existing().settingId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['announcement', 'seatingSeats', 'updatedByUid', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(settingId);
+    }
+
+    match /students/{studentId} {
+      allow get: if isVerifiedUser() &&
+        isValidId(studentId) &&
+        (isAdmin() || (isClassMember() && (resource == null || !('classId' in resource.data) || resource.data.classId == 'class105')));
+      allow list: if isVerifiedUser() && (isAdmin() || (isClassMember() && resource.data.classId == 'class105'));
+      allow create: if isVerifiedUser() &&
+        isValidId(studentId) &&
+        (isAdmin() || isClassMember()) &&
+        isValidStudentRecord(incoming(), studentId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (isAdmin() || incoming().ownerUid == request.auth.uid || incoming().ownerUid == 'unclaimed');
+      allow update: if isVerifiedUser() &&
+        isValidId(studentId) &&
+        (isAdmin() || isClassMember()) &&
+        isValidStudentRecord(incoming(), studentId) &&
+        incoming().id == existing().id &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isClassMember() &&
+            (!('classId' in existing()) || incoming().classId == existing().classId) &&
+            (incoming().ownerUid == existing().ownerUid || (existing().ownerUid == 'unclaimed' && incoming().ownerUid == request.auth.uid)) &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['classId', 'ownerUid', 'planner', 'studyLogs', 'todos', 'hasNotice', 'notice', 'updatedByUid', 'updatedAt'])
+          )
+        );
+      allow delete: if isAdmin() && isValidId(studentId);
+    }
+
+    match /cancelRequests/{requestId} {
+      allow get: if isVerifiedUser() &&
+        isValidId(requestId) &&
+        (isAdmin() || (isClassMember() && (resource == null || !('classId' in resource.data) || resource.data.classId == 'class105')));
+      allow list: if isVerifiedUser() && (isAdmin() || (isClassMember() && resource.data.classId == 'class105'));
+      allow create: if isVerifiedUser() &&
+        isValidId(requestId) &&
+        (isAdmin() || isClassMember()) &&
+        isValidCancelRequest(incoming(), requestId) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(requestId) &&
+        (isAdmin() || isClassMember()) &&
+        isValidCancelRequest(incoming(), requestId) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().studentId == existing().studentId &&
+        (!('classId' in existing()) || incoming().classId == existing().classId) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['classId', 'scope', 'scopeLabel', 'reason', 'updatedAt']);
+      allow delete: if isVerifiedUser() &&
+        isValidId(requestId) &&
+        (isAdmin() || (isClassMember() && (!('classId' in resource.data) || resource.data.classId == 'class105')));
+    }
+  }
+}

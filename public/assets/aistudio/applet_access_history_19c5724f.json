@@ -1,0 +1,15 @@
+{
+  "applets": [{
+    "lastAccessTime": "2026-12-17T02:20:58.787739Z",
+    "firstAccessTime": "2026-12-17T02:20:58.787739Z",
+    "source": {
+      "sourceType": "SPANNER",
+      "spanner": {
+        "id": "893a2bef-401d-42d5-88e4-133f37dca1bc"
+      }
+    },
+    "name": "야자메이트 (YAJA MATE)",
+    "description": "1학년 5반 야간자율학습 통합 관리 시스템",
+    "runtimeType": 1
+  }]
+}

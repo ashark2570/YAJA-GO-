@@ -1,0 +1,336 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted homeroom teacher or administrator authorization record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the administrator.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google email address of the administrator.",
+          "minLength": 3,
+          "maxLength": 128
+        },
+        "grantedBy": {
+          "type": "string",
+          "description": "UID of the admin who granted access.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["uid", "email", "grantedBy", "createdAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private authentication link and account credential preferences isolated per Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching document ID.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified Google account email.",
+          "minLength": 3,
+          "maxLength": 128
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Verified Korean student or teacher name.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "linkedUserId": {
+          "type": "string",
+          "description": "5-digit student ID or 'teacher'.",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "classId": {
+          "type": "string",
+          "description": "Class workspace membership identifier ('class105').",
+          "enum": ["class105"],
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "description": "Application role assigned safely by server rules.",
+          "enum": ["student", "teacher"],
+          "maxLength": 16
+        },
+        "customPw": {
+          "type": "string",
+          "description": "Synced password used for quick 학번 로그인.",
+          "minLength": 4,
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when private account record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when private account record was last updated."
+        }
+      },
+      "required": ["uid", "email", "displayName", "linkedUserId", "classId", "role", "customPw", "createdAt", "updatedAt"]
+    },
+    "ClassSetting": {
+      "title": "ClassSetting",
+      "description": "Class 1-5 shared workspace configuration including chapel announcement banner and 24-seat classroom layout.",
+      "type": "object",
+      "properties": {
+        "settingId": {
+          "type": "string",
+          "description": "Class setting identifier ('class105').",
+          "enum": ["class105"],
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "announcement": {
+          "type": "object",
+          "description": "Live Tuesday chapel and evening self-study announcement configuration."
+        },
+        "seatingSeats": {
+          "type": "array",
+          "description": "Flattened 24-seat (4x6) student ID arrangement for Class 1-5 seating chart."
+        },
+        "updatedByUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the member who updated the setting.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of initial class setting creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last class setting update."
+        }
+      },
+      "required": ["settingId", "announcement", "seatingSeats", "updatedByUid", "createdAt", "updatedAt"]
+    },
+    "StudentRecord": {
+      "title": "StudentRecord",
+      "description": "Class 1-5 student schedule, daily attendance, study logs, personal todo list, and teacher reply notice (no PII).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "5-digit student ID (e.g. 10514).",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "classId": {
+          "type": "string",
+          "description": "Class workspace identifier ('class105').",
+          "enum": ["class105"],
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Linked student Firebase Auth UID or 'unclaimed' when seeded.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedByUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the last user who modified this record.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Student full name.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "grade": {
+          "type": "number",
+          "description": "Grade level (1)."
+        },
+        "classNum": {
+          "type": "number",
+          "description": "Homeroom class number (5)."
+        },
+        "number": {
+          "type": "number",
+          "description": "Student attendance number."
+        },
+        "classLabel": {
+          "type": "string",
+          "description": "Formatted class label.",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "planner": {
+          "type": "object",
+          "description": "Weekly Mon-Fri p1/p2 night self-study schedule, daily attendance, and approval status."
+        },
+        "studyLogs": {
+          "type": "object",
+          "description": "Cumulative minutes studied per subject."
+        },
+        "todos": {
+          "type": "array",
+          "description": "Bounded personal study to-do checklist (max 60 items)."
+        },
+        "hasNotice": {
+          "type": "boolean",
+          "description": "Whether a teacher response notice for cancel request is pending dismissal."
+        },
+        "notice": {
+          "type": "object",
+          "description": "Teacher response payload when hasNotice is true."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["id", "classId", "ownerUid", "updatedByUid", "name", "grade", "classNum", "number", "classLabel", "planner", "studyLogs", "todos", "hasNotice", "createdAt", "updatedAt"]
+    },
+    "CancelRequestRecord": {
+      "title": "CancelRequestRecord",
+      "description": "Student cancellation request for today's evening self-study periods.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique cancellation request ID.",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "classId": {
+          "type": "string",
+          "description": "Class workspace identifier ('class105').",
+          "enum": ["class105"],
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the requester.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentId": {
+          "type": "string",
+          "description": "5-digit student ID.",
+          "minLength": 1,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "description": "Student name.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "day": {
+          "type": "string",
+          "description": "Target weekday in Korean.",
+          "enum": ["월", "화", "수", "목", "금"],
+          "maxLength": 4
+        },
+        "scope": {
+          "type": "string",
+          "description": "Cancellation scope.",
+          "enum": ["all", "p1", "p2"],
+          "maxLength": 8
+        },
+        "scopeLabel": {
+          "type": "string",
+          "description": "Human-readable scope label.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "reason": {
+          "type": "string",
+          "description": "Student reason for leaving or skipping evening self-study.",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "createdAtLabel": {
+          "type": "string",
+          "description": "Formatted HH:MM submission time label.",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["id", "classId", "ownerUid", "studentId", "studentName", "day", "scope", "scopeLabel", "reason", "createdAtLabel", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Explicitly authorized homeroom teacher admin documents."
+    },
+    "/usersPrivate/{uid}": {
+      "schema": { "$ref": "#/entities/UserPrivate" },
+      "description": "Strictly owner/admin-isolated Google account link and synced login password."
+    },
+    "/classSettings/{settingId}": {
+      "schema": { "$ref": "#/entities/ClassSetting" },
+      "description": "Shared Class 1-5 announcement banner and classroom seating layout."
+    },
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/StudentRecord" },
+      "description": "Class 1-5 student schedules, attendance, study logs, todos, and cancel notices."
+    },
+    "/cancelRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/CancelRequestRecord" },
+      "description": "Evening self-study cancellation notes submitted by students to the homeroom teacher."
+    }
+  }
+}

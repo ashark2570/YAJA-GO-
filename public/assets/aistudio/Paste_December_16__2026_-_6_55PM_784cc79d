@@ -1,0 +1,2640 @@
+```html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>야자메이트 (YAJA MATE) - 1학년 5반 야간자율학습 통합 관리 시스템</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --primary-border: #c7d2fe;
+      --success: #059669;
+      --success-soft: #ecfdf5;
+      --success-border: #a7f3d0;
+      --warning: #d97706;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --radius: 14px;
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #334155;
+      --border-strong: #475569;
+      --text: #f8fafc;
+      --text-muted: #cbd5e1;
+      --text-light: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --primary-soft: rgba(99, 102, 241, 0.18);
+      --primary-border: rgba(99, 102, 241, 0.45);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --success-border: rgba(16, 185, 129, 0.4);
+      --warning: #f59e0b;
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --warning-border: rgba(245, 158, 11, 0.4);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --danger-border: rgba(239, 68, 68, 0.4);
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      font-weight: 700;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      touch-action: manipulation;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    input, select, textarea {
+      font-family: inherit;
+      color: var(--text);
+      background-color: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    #auth-screen {
+      display: flex;
+      min-height: 100vh;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+      background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 50%, #e0e7ff 100%);
+    }
+
+    body.dark #auth-screen {
+      background: linear-gradient(135deg, #0b1120 0%, #111827 50%, #1e1b4b 100%);
+    }
+
+    #app-shell {
+      display: flex;
+      min-height: 100vh;
+      flex-direction: column;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 500px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    .clock-pill {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      margin-bottom: 10px;
+    }
+
+    .period-badge {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .period-badge.active {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .period-badge.meal {
+      background: var(--warning-soft);
+      color: var(--warning);
+      border-color: var(--warning-border);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--surface-alt);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin: 16px 0;
+    }
+
+    .auth-tab-btn {
+      padding: 9px 12px;
+      font-size: 14px;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 9px;
+    }
+
+    .auth-tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      border-color: var(--border);
+    }
+
+    .form-group {
+      margin-bottom: 13px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text-muted);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 11px 16px;
+      font-size: 14px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: var(--border-strong);
+      padding: 9px 13px;
+      font-size: 13px;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--border);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+      padding: 9px 14px;
+      font-size: 13px;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
+      padding: 9px 14px;
+      font-size: 13px;
+    }
+
+    .demo-box {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border-strong);
+    }
+
+    .demo-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .app-header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--primary);
+    }
+
+    .brand-badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .util-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .util-btn {
+      padding: 7px 10px;
+      font-size: 12px;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .util-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .util-btn.active-mode {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .announcement-bar {
+      max-width: 1160px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+      width: 100%;
+    }
+
+    .announcement-card {
+      padding: 13px 16px;
+      border-radius: 13px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1.5px solid var(--primary-border);
+    }
+
+    .announcement-card.chapel-normal {
+      background: var(--success-soft);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .announcement-card.cancelled {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: var(--danger-border);
+    }
+
+    .main-container {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 14px 16px 44px;
+      width: 100%;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+      background: var(--surface);
+      padding: 8px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
+    }
+
+    .nav-tab {
+      padding: 10px 14px;
+      font-size: 14px;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 10px;
+      flex: 1 1 auto;
+    }
+
+    .nav-tab.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+    }
+
+    .badge-count {
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-sub {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-bottom: 14px;
+    }
+
+    .timer-display {
+      font-size: 52px;
+      font-weight: 900;
+      text-align: center;
+      letter-spacing: 2px;
+      font-variant-numeric: tabular-nums;
+      padding: 18px 10px;
+      margin: 12px 0;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      color: var(--primary);
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+
+    .chip-btn {
+      padding: 7px 12px;
+      font-size: 13px;
+      background: var(--surface-alt);
+      color: var(--text-muted);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
+    .todo-item.done span.todo-text {
+      text-decoration: line-through;
+      color: var(--text-light);
+    }
+
+    .day-plan-card {
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface-alt);
+      margin-bottom: 10px;
+    }
+
+    .period-toggle {
+      padding: 8px 12px;
+      font-size: 13px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+    }
+
+    .period-toggle.on {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 800;
+    }
+
+    .cancel-option-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      text-align: left;
+      margin-bottom: 10px;
+    }
+
+    .cancel-option-bar:hover {
+      border-color: var(--primary-border);
+    }
+
+    .cancel-option-bar.selected-all {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.14);
+    }
+
+    .cancel-option-bar.selected-p1 {
+      border-color: var(--warning);
+      background: var(--warning-soft);
+      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.14);
+    }
+
+    .cancel-option-bar.selected-p2 {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.14);
+    }
+
+    .check-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 900;
+      flex-shrink: 0;
+      background: var(--surface);
+      color: transparent;
+    }
+
+    .cancel-option-bar.selected-all .check-circle {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .cancel-option-bar.selected-p1 .check-circle {
+      background: var(--warning);
+      border-color: var(--warning);
+      color: #ffffff;
+    }
+
+    .cancel-option-bar.selected-p2 .check-circle {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .selected-pill {
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .stat-box {
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .stat-num {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--primary);
+      margin: 4px 0;
+    }
+
+    .student-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: var(--surface-alt);
+      margin-bottom: 8px;
+    }
+
+    .att-btn {
+      padding: 6px 11px;
+      font-size: 12px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-muted);
+    }
+
+    .att-btn.active-present {
+      background: var(--success);
+      border-color: var(--success);
+      color: #ffffff;
+    }
+
+    .att-btn.active-early {
+      background: var(--warning);
+      border-color: var(--warning);
+      color: #ffffff;
+    }
+
+    .att-btn.active-absent {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .status-tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .tag-pending { background: var(--warning-soft); color: var(--warning); border: 1px solid var(--warning-border); }
+    .tag-approved { background: var(--success-soft); color: var(--success); border: 1px solid var(--success-border); }
+    .tag-rejected { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+    .tag-info { background: var(--primary-soft); color: var(--primary); border: 1px solid var(--primary-border); }
+
+    .schedule-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .schedule-table th, .schedule-table td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .schedule-table th {
+      background: var(--surface-alt);
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .schedule-row-highlight {
+      background: var(--primary-soft);
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .schedule-row-meal {
+      background: var(--warning-soft);
+      font-weight: 700;
+    }
+
+    #toast-box {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+      border-left: 4px solid var(--primary);
+    }
+
+    .modal-overlay {
+      display: flex;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 580px;
+      max-height: 86vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+    }
+
+    @media (max-width: 640px) {
+      .timer-display { font-size: 40px; }
+      .nav-tab { font-size: 13px; padding: 8px 10px; }
+    }
+
+    /* 숨김 상태 클래스 (최하단 배치로 클릭 차단 원천 방지) */
+    .hidden {
+      display: none !important;
+      pointer-events: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 로그인 / 회원가입 초기 화면 -->
+  <div id="auth-screen">
+    <div class="clock-pill">
+      <span id="auth-clock-text">2026년 12월 15일 (화) 20:17:00</span>
+      <span id="auth-period-badge" class="period-badge active">🔥 야자 2교시 자기주도 학습 (19:40~20:30)</span>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px; margin-bottom:14px;">
+      <span id="auth-chapel-status-pill" class="status-tag tag-approved">⛪ 화요일 감지됨 · 채플 정상 진행 (야자 정상 실시)</span>
+      <button type="button" id="auth-day-mode-btn" class="util-btn" data-action="toggle-day-sim">📅 요일 기준: 실제 요일 자동 감지</button>
+    </div>
+
+    <div class="auth-card">
+      <div style="text-align: center;">
+        <div style="font-size: 24px; font-weight: 900; color: var(--primary);">📚 야자메이트 (YAJA MATE)</div>
+        <p style="font-size: 13px; color: var(--text-light); margin-top: 4px;">1학년 5반 (담임 계동진 선생님) · 2026학년도 일과 시간표 &amp; 화요일 채플 연동</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" id="tab-login-btn" class="auth-tab-btn active" data-action="switch-auth-mode" data-mode="login">🔐 로그인</button>
+        <button type="button" id="tab-signup-btn" class="auth-tab-btn" data-action="switch-auth-mode" data-mode="signup">📝 회원가입</button>
+      </div>
+
+      <!-- 로그인 입력부 -->
+      <div id="login-form-box" class="form-box">
+        <div class="form-group">
+          <label class="form-label" for="login-id">아이디 (1학년 5반 학번 10501~10524 또는 teacher)</label>
+          <input type="text" id="login-id" placeholder="예: 10502 또는 teacher" value="10502" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="login-pw">비밀번호</label>
+          <input type="password" id="login-pw" placeholder="비밀번호 입력 (기본: 1234)" value="1234" />
+        </div>
+        <button type="button" class="btn-primary" style="width: 100%; margin-top: 4px;" data-action="submit-login">로그인하고 입장하기</button>
+      </div>
+
+      <!-- 회원가입 입력부 -->
+      <div id="signup-form-box" class="form-box hidden">
+        <div class="form-group">
+          <label class="form-label" for="signup-role">가입 구분</label>
+          <select id="signup-role">
+            <option value="student">🎓 학생 (5자리 학번 OOOOO 자동 반 배정)</option>
+            <option value="teacher">👩‍🏫 담임교사 (1학년 5반 출석률 및 야자·채플 공지 관리)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" id="signup-id-label" for="signup-id">학번 5자리 (앞 OO: 학년 / 3번째 O: 반 / 뒤 OO: 번호)</label>
+          <input type="text" id="signup-id" maxlength="5" placeholder="예: 10525 (1학년 5반 25번)" />
+          <div id="student-id-analyzer" style="margin-top: 8px; padding: 11px 13px; border-radius: 11px; background: var(--surface-alt); border: 1.5px solid var(--border); font-size: 13px;">
+            🔍 학번 5자리(예: <strong>10525</strong>)를 입력하면 학년·반·번호를 자동으로 판별해 <strong>1학년 5반</strong>에 배정합니다.
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="signup-name">실명 (이름)</label>
+          <input type="text" id="signup-name" placeholder="예: 홍길동" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="signup-pw">비밀번호 (4자 이상)</label>
+          <input type="password" id="signup-pw" placeholder="비밀번호 입력" />
+        </div>
+        <button type="button" id="signup-submit-btn" class="btn-primary" style="width: 100%; margin-top: 4px;" data-action="submit-signup">✅ 1학년 5반 자동 배정 및 회원가입 완료</button>
+      </div>
+
+      <!-- 1초 원클릭 시연 로그인 -->
+      <div class="demo-box">
+        <div style="font-size: 12px; font-weight: 700; color: var(--text-light); text-align: center;">⚡ 발표 시연용 1초 원클릭 로그인 (1학년 5반 확정 명단)</div>
+        <div class="demo-grid">
+          <button type="button" class="btn-secondary" data-action="demo-login" data-userid="10502">🎓 학생 로그인 (10502 김민준)</button>
+          <button type="button" class="btn-secondary" data-action="demo-login" data-userid="10511">🎓 다른 학생 (10511 오정후)</button>
+          <button type="button" class="btn-secondary" style="border-color: var(--primary-border); color: var(--primary);" data-action="demo-login" data-userid="teacher">👩‍🏫 담임교사 (계동진 선생님)</button>
+        </div>
+        <div style="margin-top: 10px; text-align: center;">
+          <button type="button" class="util-btn" data-action="open-schedule">🕒 2026학년도 일과 운영 시간표 보기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 로그인 후 메인 앱 화면 -->
+  <div id="app-shell" class="hidden">
+    <header class="app-header">
+      <div class="header-inner">
+        <div class="header-row">
+          <div class="brand-title">
+            <span>📚 야자메이트</span>
+            <span class="brand-badge">1학년 5반 · 담임 계동진</span>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; font-weight: 700;">
+            <span id="main-clock-text">2026년 12월 15일 (화) 20:17:00</span>
+            <span id="main-period-badge" class="period-badge active">🔥 야자 2교시 자기주도 학습 (19:40~20:30)</span>
+          </div>
+        </div>
+
+        <div class="header-row">
+          <div id="current-user-info" style="font-size: 13px; font-weight: 700; color: var(--text-muted);">
+            🎓 1학년 5반 10502 김민준 학생 접속 중
+          </div>
+          <div class="util-bar">
+            <button type="button" id="main-day-mode-btn" class="util-btn" data-action="toggle-day-sim">📅 실제 요일 감지</button>
+            <button type="button" class="util-btn" data-action="open-schedule">🕒 일과 시간표</button>
+            <button type="button" id="accounts-util-btn" class="util-btn" data-action="open-accounts">👥 계정 목록 (24명)</button>
+            <button type="button" class="util-btn" data-action="toggle-dark">🌓 다크모드</button>
+            <button type="button" class="util-btn" data-action="reset-all">🔄 데이터 초기화</button>
+            <button type="button" class="util-btn" style="color: var(--danger);" data-action="logout">🚪 로그아웃</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 요일 자동 감지 & 화요일 채플 연동 실시간 공지사항 배너 -->
+    <div class="announcement-bar">
+      <div id="announcement-card" class="announcement-card chapel-normal">
+        <div style="display:flex; flex-direction:column; gap:2px;">
+          <span id="announcement-text">📢 [화요일 채플 안내] 오늘 화요일 채플이 정상 진행됩니다. 야간 자율학습(1·2교시) 정상으로 실시합니다!</span>
+          <span id="announcement-subtext" style="font-size:12px; font-weight:600; opacity:0.88;">⛪ 화요일 자동 감지됨 · 야자 1교시(18:40~19:30) / 야자 2교시(19:40~20:30)</span>
+        </div>
+        <span id="announcement-day-tag" class="status-tag tag-approved">⛪ 화요일 채플 자동 감지 · 정상 진행</span>
+      </div>
+    </div>
+
+    <main class="main-container">
+      <div id="main-nav-tabs" class="nav-tabs"></div>
+      <div id="main-content-area"></div>
+    </main>
+  </div>
+
+  <!-- 2026학년도 일과 운영 시간표 모달 -->
+  <div id="modal-schedule" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <div>
+          <strong style="font-size: 17px;">🕒 2026학년도 일과 운영 시간표</strong>
+          <div style="font-size: 12px; color: var(--text-light);">교무기획부 (2026.10.15 기준) · 1학년 야자 1·2교시 운영</div>
+        </div>
+        <button type="button" class="btn-secondary" data-action="close-schedule">✕ 닫기</button>
+      </div>
+      <table class="schedule-table">
+        <thead>
+          <tr>
+            <th>일과 내용</th>
+            <th>일과 시간</th>
+            <th>비고</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>굿모닝 창신</td><td>07 : 20 ~ 08 : 30</td><td>70분</td></tr>
+          <tr><td>담임교사 출근 및 학생 등교</td><td>08 : 30</td><td>-</td></tr>
+          <tr><td>아침 청소</td><td>08 : 30 ~ 08 : 40</td><td>10분</td></tr>
+          <tr><td>교직원 회의 및 경건회 (채플)</td><td>08 : 30 ~ 08 : 40</td><td>10분 (화요일 채플 연동)</td></tr>
+          <tr><td>학급 조회</td><td>08 : 40 ~ 08 : 50</td><td>10분</td></tr>
+          <tr><td>1교시 수업</td><td>08 : 50 ~ 09 : 40</td><td>50분</td></tr>
+          <tr><td>2교시 수업</td><td>09 : 50 ~ 10 : 40</td><td>50분</td></tr>
+          <tr><td>3교시 수업</td><td>10 : 50 ~ 11 : 40</td><td>50분</td></tr>
+          <tr><td>4교시 수업</td><td>11 : 50 ~ 12 : 40</td><td>50분</td></tr>
+          <tr class="schedule-row-meal"><td>중 식</td><td>12 : 40 ~ 13 : 40</td><td>60분</td></tr>
+          <tr><td>5교시 수업</td><td>13 : 40 ~ 14 : 30</td><td>50분</td></tr>
+          <tr><td>오후 청소</td><td>14 : 30 ~ 14 : 50</td><td>20분</td></tr>
+          <tr><td>1,2,3학년 자습</td><td>14 : 50 ~ 15 : 00</td><td>10분</td></tr>
+          <tr><td>6교시 수업</td><td>15 : 00 ~ 15 : 45</td><td>45분</td></tr>
+          <tr><td>7교시 수업</td><td>15 : 55 ~ 16 : 40</td><td>45분</td></tr>
+          <tr><td>보충 수업</td><td>16 : 50 ~ 17 : 40</td><td>50분</td></tr>
+          <tr class="schedule-row-meal"><td>석 식</td><td>17 : 40 ~ 18 : 40</td><td>60분</td></tr>
+          <tr class="schedule-row-highlight"><td>🔥 1교시 자기주도 학습 (전학년)</td><td>18 : 40 ~ 19 : 30</td><td>50분 (야자1)</td></tr>
+          <tr><td>야자 쉬는 시간</td><td>19 : 30 ~ 19 : 40</td><td>10분</td></tr>
+          <tr class="schedule-row-highlight"><td>🔥 2교시 자기주도 학습 (전학년)</td><td>19 : 40 ~ 20 : 30</td><td>50분 (야자2)</td></tr>
+          <tr><td>3교시 자기주도 학습 (2,3학년)</td><td>20 : 40 ~ 21 : 30</td><td>50분 (1학년 하교)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 계정 목록 및 1클릭 전환 모달 -->
+  <div id="modal-accounts" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+        <div>
+          <strong style="font-size: 17px;">👥 1학년 5반 계정 목록 (담임 계동진 + 학생)</strong>
+          <div style="font-size: 12px; color: var(--text-light);">모든 계정의 기본 비밀번호는 1234이며 아래 버튼으로 즉시 전환할 수 있습니다.</div>
+        </div>
+        <button type="button" class="btn-secondary" data-action="close-accounts">✕ 닫기</button>
+      </div>
+      <div id="accounts-list-body"></div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 영역 -->
+  <div id="toast-box"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'yaja_mate_105_v12';
+      var DAYS = ['월', '화', '수', '목', '금'];
+      var ALL_DAY_NAMES = ['일', '월', '화', '수', '목', '금', '토'];
+      var SUBJECTS = ['국어', '수학', '영어', '탐구', '기타'];
+
+      // 1학년 5반 실제 24명 명단 및 요일별(월~금) 야자 ①·② 확정 신청 데이터
+      var CLASS_105_DATA = [
+        { id: '10501', name: '강두연', plan: { 월: [0, 0], 화: [0, 0], 수: [0, 0], 목: [0, 0], 금: [0, 0] } },
+        { id: '10502', name: '김민준', plan: { 월: [1, 1], 화: [0, 0], 수: [0, 0], 목: [0, 0], 금: [0, 0] } },
+        { id: '10503', name: '김재혁', plan: { 월: [1, 1], 화: [0, 0], 수: [0, 0], 목: [0, 0], 금: [1, 1] } },
+        { id: '10504', name: '김준성', plan: { 월: [0, 0], 화: [1, 1], 수: [1, 0], 목: [1, 1], 금: [1, 1] } },
+        { id: '10505', name: '김지석', plan: { 월: [0, 0], 화: [0, 0], 수: [0, 0], 목: [1, 1], 금: [1, 1] } },
+        { id: '10506', name: '김창운', plan: { 월: [0, 0], 화: [0, 0], 수: [0, 0], 목: [0, 0], 금: [0, 0] } },
+        { id: '10507', name: '박건률', plan: { 월: [0, 0], 화: [0, 0], 수: [0, 0], 목: [0, 0], 금: [0, 0] } },
+        { id: '10508', name: '박성현', plan: { 월: [1, 1], 화: [0, 0], 수: [1, 1], 목: [1, 1], 금: [1, 1] } },
+        { id: '10509', name: '박정우', plan: { 월: [1, 1], 화: [1, 1], 수: [1, 1], 목: [0, 0], 금: [1, 1] } },
+        { id: '10510', name: '서민산', plan: { 월: [1, 1], 화: [0, 0], 수: [1, 1], 목: [1, 1], 금: [1, 1] } },
+        { id: '10511', name: '오정후', plan: { 월: [1, 1], 화: [1, 1], 수: [1, 1], 목: [1, 1], 금: [1, 1] } },
+        { id: '10512', name: '유준서', plan: { 월: [1, 1], 화: [0, 0], 수: [1, 1], 목: [1, 1], 금: [1, 1] } },
+        { id: '10513', name: '윤성환', plan: { 월: [1, 1], 화: [1, 1], 수: [0, 0], 목: [1, 1], 금: [0, 0] } },
+        { id: '10514', name: '이건욱', plan: { 월: [1, 1], 화: [0, 0], 수: [0, 0], 목: [1, 1], 금: [0, 0] } },
+        { id: '10515', name: '이재형', plan: { 월: [1, 1], 화: [1, 1], 수: [1, 1], 목: [1, 1], 금: [1, 1] } },
+        { id: '10516', name: '이정후', plan: { 월: [1, 1], 화: [0, 0], 수: [0, 0], 목: [1, 1], 금: [0, 0] } },
+        { id: '10517', name: '이지훈', plan: { 월: [1, 1], 화: [1, 1], 수: [1, 1], 목: [0, 0], 금: [0, 0] } },
+        { id: '10518', name: '전호영', plan: { 월: [1, 1], 화: [1, 1], 수: [0, 0], 목: [0, 0], 금: [0, 0] } },
+        { id: '10519', name: '정명재', plan: { 월: [0, 0], 화: [1, 1], 수: [0, 0], 목: [1, 1], 금: [1, 0] } },
+        { id: '10520', name: '정윤우', plan: { 월: [0, 0], 화: [1, 1], 수: [0, 0], 목: [1, 1], 금: [1, 1] } },
+        { id: '10521', name: '조우석', plan: { 월: [1, 1], 화: [0, 0], 수: [1, 1], 목: [1, 1], 금: [1, 1] } },
+        { id: '10522', name: '조현준', plan: { 월: [1, 1], 화: [0, 0], 수: [1, 1], 목: [0, 0], 금: [1, 1] } },
+        { id: '10523', name: '차화준', plan: { 월: [1, 1], 화: [1, 1], 수: [1, 1], 목: [1, 1], 금: [1, 1] } },
+        { id: '10524', name: '추성훈', plan: { 월: [1, 1], 화: [1, 1], 수: [0, 0], 목: [1, 1], 금: [0, 0] } }
+      ];
+
+      // 샌드박스 환경 안전 메모리 이중화 저장소
+      var SafeStorage = (function () {
+        var memoryCache = {};
+        return {
+          getItem: function (key) {
+            try {
+              var val = window.localStorage.getItem(key);
+              return val !== null ? val : (memoryCache[key] || null);
+            } catch (e) {
+              return memoryCache[key] || null;
+            }
+          },
+          setItem: function (key, value) {
+            memoryCache[key] = value;
+            try {
+              window.localStorage.setItem(key, value);
+            } catch (e) {
+              // 샌드박스 보안 차단 시 메모리 캐시 유지
+            }
+          }
+        };
+      })();
+
+      function parseStudentId(rawId) {
+        var clean = String(rawId || '').trim();
+        if (!/^\d{5}$/.test(clean)) {
+          return { validFormat: false };
+        }
+        var grade = parseInt(clean.substring(0, 2), 10);
+        var classNum = parseInt(clean.substring(2, 3), 10);
+        var number = parseInt(clean.substring(3, 5), 10);
+        var isTargetClass = (grade === 1 && classNum === 5);
+        return {
+          validFormat: true,
+          grade: grade,
+          classNum: classNum,
+          number: number,
+          isTargetClass: isTargetClass
+        };
+      }
+
+      function createDefaultState() {
+        var users = [
+          { id: 'teacher', pw: '1234', role: 'teacher', name: '계동진 선생님', classLabel: '1학년 5반 담임' }
+        ];
+        var planners = {};
+        var studyLogs = {};
+        var todos = {};
+
+        CLASS_105_DATA.forEach(function (stu) {
+          var parsed = parseStudentId(stu.id);
+          users.push({
+            id: stu.id,
+            pw: '1234',
+            role: 'student',
+            name: stu.name,
+            grade: parsed.grade,
+            classNum: parsed.classNum,
+            number: parsed.number,
+            classLabel: '1학년 5반'
+          });
+
+          var daysObj = {};
+          var attObj = {};
+          DAYS.forEach(function (d) {
+            var p1 = Boolean(stu.plan[d][0]);
+            var p2 = Boolean(stu.plan[d][1]);
+            daysObj[d] = {
+              p1: p1,
+              p2: p2,
+              note: (p1 || p2) ? '자기주도 학습' : '미신청'
+            };
+            attObj[d] = (p1 || p2) ? 'present' : 'absent';
+          });
+
+          planners[stu.id] = {
+            status: 'approved',
+            teacherNote: '1학년 5반 확정 야자 신청표 반영 완료',
+            days: daysObj,
+            dailyAttendance: attObj
+          };
+
+          studyLogs[stu.id] = { 국어: 25, 수학: 50, 영어: 35, 탐구: 20, 기타: 10 };
+          todos[stu.id] = [
+            { id: stu.id + '_t1', text: '수학 개념원리 연습문제 15문항 풀이', done: false },
+            { id: stu.id + '_t2', text: '영어 독해 지문 3개 분석 및 단어 암기', done: true }
+          ];
+        });
+
+        // 발표 시연용 10504 김준성 학생의 승인 대기 신청 샘플 1건
+        planners['10504'].status = 'pending';
+        planners['10504'].teacherNote = '수요일 야자 2교시 추가 신청 허락 요청';
+
+        return {
+          darkMode: false,
+          currentUserId: null,
+          activeTab: 0,
+          selectedTeacherDay: '화',
+          teacherFilterMode: 'all',
+          forceTuesdayDemo: false,
+          announcement: {
+            mode: 'chapel_normal', // 'chapel_normal' | 'chapel_cancelled' | 'custom'
+            customText: '오늘 야간 자율학습(18:40~20:30) 정상 실시합니다. 면학 분위기를 유지해 주세요!',
+            isCancelled: false
+          },
+          draftAnnouncement: {
+            mode: 'chapel_normal',
+            customText: '오늘 야간 자율학습(18:40~20:30) 정상 실시합니다. 면학 분위기를 유지해 주세요!',
+            isCancelled: false
+          },
+          users: users,
+          planners: planners,
+          studyLogs: studyLogs,
+          todos: todos,
+          cancelRequests: [
+            {
+              id: 'req_demo_1',
+              studentId: '10511',
+              studentName: '오정후',
+              day: '화',
+              scope: 'p2',
+              scopeLabel: '오늘 야자 2교시만 빼기 (19:40~20:30)',
+              reason: '병원 치과 진료 예약이 있어 1교시까지 마치고 조퇴하고자 합니다.',
+              createdAt: '17:55'
+            }
+          ],
+          studentNotices: {}
+        };
+      }
+
+      function loadState() {
+        var raw = SafeStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          var init = createDefaultState();
+          SafeStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+          return init;
+        }
+        try {
+          var parsed = JSON.parse(raw);
+          var base = createDefaultState();
+          var merged = Object.assign({}, base, parsed);
+          merged.announcement = Object.assign({}, base.announcement, parsed.announcement || {});
+          merged.draftAnnouncement = Object.assign({}, base.draftAnnouncement, parsed.draftAnnouncement || {});
+          merged.planners = Object.assign({}, base.planners, parsed.planners || {});
+          merged.studyLogs = Object.assign({}, base.studyLogs, parsed.studyLogs || {});
+          merged.todos = Object.assign({}, base.todos, parsed.todos || {});
+          merged.cancelRequests = Array.isArray(parsed.cancelRequests) ? parsed.cancelRequests : base.cancelRequests;
+          merged.studentNotices = parsed.studentNotices || {};
+          return merged;
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      var state = loadState();
+
+      function saveState() {
+        SafeStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+
+      // 어떤 학생 계정으로 로그인/전환해도 누락 데이터 없이 즉시 초기화 보장
+      function ensureUserRecords(userId) {
+        if (!userId || userId === 'teacher') return;
+        if (!state.planners[userId]) {
+          var daysObj = {};
+          var attObj = {};
+          DAYS.forEach(function (d) {
+            daysObj[d] = { p1: false, p2: false, note: '미신청' };
+            attObj[d] = 'absent';
+          });
+          state.planners[userId] = {
+            status: 'approved',
+            teacherNote: '신규 등록 학생 기본값',
+            days: daysObj,
+            dailyAttendance: attObj
+          };
+        } else {
+          DAYS.forEach(function (d) {
+            if (!state.planners[userId].days[d]) {
+              state.planners[userId].days[d] = { p1: false, p2: false, note: '미신청' };
+            }
+            if (!state.planners[userId].dailyAttendance) {
+              state.planners[userId].dailyAttendance = {};
+            }
+            if (!state.planners[userId].dailyAttendance[d]) {
+              var hasP = state.planners[userId].days[d].p1 || state.planners[userId].days[d].p2;
+              state.planners[userId].dailyAttendance[d] = hasP ? 'present' : 'absent';
+            }
+          });
+        }
+        if (!state.studyLogs[userId]) {
+          state.studyLogs[userId] = { 국어: 0, 수학: 0, 영어: 0, 탐구: 0, 기타: 0 };
+        }
+        if (!Array.isArray(state.todos[userId])) {
+          state.todos[userId] = [
+            { id: userId + '_init_1', text: '오늘 야자 목표 계획 세우기', done: false }
+          ];
+        }
+      }
+
+      // 타이머 및 백색소음, 야자 취소 선택 임시 상태
+      var timerState = {
+        subject: '수학',
+        durationSec: 50 * 60,
+        remainingSec: 50 * 60,
+        running: false,
+        intervalId: null,
+        noiseOn: false,
+        audioCtx: null,
+        noiseNode: null
+      };
+
+      var cancelFormState = {
+        scope: 'all', // 'all' | 'p1' | 'p2'
+        reason: ''
+      };
+
+      function showToast(msg) {
+        var box = document.getElementById('toast-box');
+        if (!box) return;
+        var el = document.createElement('div');
+        el.className = 'toast-item';
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 3200);
+      }
+
+      function getCurrentUser() {
+        if (!state.currentUserId) return null;
+        for (var i = 0; i < state.users.length; i++) {
+          if (state.users[i].id === state.currentUserId) return state.users[i];
+        }
+        return null;
+      }
+
+      function getStudentUsers() {
+        return state.users.filter(function (u) {
+          return u.role === 'student';
+        });
+      }
+
+      // 실시간 요일 감지 (실제 요일 또는 화요일 시연 모드)
+      function getEffectiveDayInfo() {
+        var now = new Date();
+        var realDayIdx = now.getDay(); // 0:일 ~ 6:토
+        var isTuesday = state.forceTuesdayDemo ? true : (realDayIdx === 2);
+        var dayChar = state.forceTuesdayDemo ? '화' : ALL_DAY_NAMES[realDayIdx];
+        var weekdayKey = DAYS.indexOf(dayChar) !== -1 ? dayChar : '화';
+        return {
+          now: now,
+          dayChar: dayChar,
+          weekdayKey: weekdayKey,
+          isTuesday: isTuesday,
+          isWeekend: (!state.forceTuesdayDemo && (realDayIdx === 0 || realDayIdx === 6))
+        };
+      }
+
+      // 2026학년도 일과 운영 시간표 기반 현재 교시 판별
+      function getSchedulePeriodStatus(now) {
+        var mins = now.getHours() * 60 + now.getMinutes();
+        if (mins >= 440 && mins < 510) return { label: '🌅 굿모닝 창신 (07:20~08:30)', cls: '' };
+        if (mins >= 510 && mins < 530) return { label: '🧹 아침 청소·경건회·조회 (08:30~08:50)', cls: '' };
+        if (mins >= 530 && mins < 760) return { label: '📖 오전 정규 수업 1~4교시 (08:50~12:40)', cls: '' };
+        if (mins >= 760 && mins < 820) return { label: '🍱 중식 시간 (12:40~13:40)', cls: 'meal' };
+        if (mins >= 820 && mins < 1060) return { label: '📘 오후 수업 및 보충 (13:40~17:40)', cls: '' };
+        if (mins >= 1060 && mins < 1120) return { label: '🍽️ 석식 시간 (17:40~18:40)', cls: 'meal' };
+        if (mins >= 1120 && mins < 1170) return { label: '🔥 현재 야자 1교시 (18:40~19:30)', cls: 'active' };
+        if (mins >= 1170 && mins < 1180) return { label: '☕ 야자 쉬는 시간 (19:30~19:40)', cls: 'meal' };
+        if (mins >= 1180 && mins < 1230) return { label: '🔥 현재 야자 2교시 (19:40~20:30)', cls: 'active' };
+        if (mins >= 1240 && mins < 1290) return { label: '🏠 2·3학년 3교시 (1학년 하교 완료)', cls: '' };
+        return { label: '🌙 일과 외 시간 (야자 18:40~20:30)', cls: '' };
+      }
+
+      // 공지사항 배너 내용 계산
+      function getResolvedAnnouncement() {
+        var dayInfo = getEffectiveDayInfo();
+        var ann = state.announcement;
+        if (ann.mode === 'chapel_normal') {
+          if (dayInfo.isTuesday) {
+            return {
+              text: '📢 [화요일 채플 안내] 오늘 화요일 채플이 정상 진행됩니다. 야간 자율학습(1·2교시) 정상으로 실시합니다!',
+              sub: '⛪ 화요일 채플 자동 감지됨 · 야자 1교시(18:40~19:30) / 야자 2교시(19:40~20:30)',
+              tag: '⛪ 화요일 채플 정상 · 야자 정상 실시',
+              cardCls: 'chapel-normal',
+              tagCls: 'tag-approved'
+            };
+          }
+          return {
+            text: '📢 오늘(' + dayInfo.dayChar + '요일) 야간 자율학습(18:40~20:30) 정상 실시합니다. 면학 분위기를 지켜주세요!',
+            sub: '📅 ' + dayInfo.dayChar + '요일 자동 감지됨 · 화요일 채플 연동 대기 중',
+            tag: '✅ ' + dayInfo.dayChar + '요일 야자 정상 실시',
+            cardCls: '',
+            tagCls: 'tag-info'
+          };
+        }
+        if (ann.mode === 'chapel_cancelled') {
+          if (dayInfo.isTuesday) {
+            return {
+              text: '📢 [화요일 채플 안내] 오늘 화요일 채플이 미실시됩니다. 금일 일정 안내에 따라 야자를 미실시합니다!',
+              sub: '🚫 화요일 채플 미실시 적용됨 · 금일 하교 및 귀가 지도 안내',
+              tag: '🚫 화요일 채플 미실시 · 금일 미실시',
+              cardCls: 'cancelled',
+              tagCls: 'tag-rejected'
+            };
+          }
+          return {
+            text: '📢 [긴급 공지] 금일(' + dayInfo.dayChar + '요일) 야간 자율학습은 학급 일정으로 미실시합니다!',
+            sub: '🚫 담임교사 미실시 공지 적용됨',
+            tag: '🚫 금일 야자 미실시',
+            cardCls: 'cancelled',
+            tagCls: 'tag-rejected'
+          };
+        }
+        return {
+          text: '📢 ' + (ann.customText || '1학년 5반 야간 자율학습 공지사항입니다.'),
+          sub: (dayInfo.isTuesday ? '⛪ 화요일 자동 감지됨 · ' : '📅 ' + dayInfo.dayChar + '요일 · ') + '담임교사 직접 작성 공지',
+          tag: ann.isCancelled ? '🚫 미실시 공지' : '📌 학급 공지',
+          cardCls: ann.isCancelled ? 'cancelled' : '',
+          tagCls: ann.isCancelled ? 'tag-rejected' : 'tag-info'
+        };
+      }
+
+      function updateClocksAndBanner() {
+        var dayInfo = getEffectiveDayInfo();
+        var now = dayInfo.now;
+        var yyyy = now.getFullYear();
+        var mm = String(now.getMonth() + 1).padStart(2, '0');
+        var dd = String(now.getDate()).padStart(2, '0');
+        var hh = String(now.getHours()).padStart(2, '0');
+        var mi = String(now.getMinutes()).padStart(2, '0');
+        var ss = String(now.getSeconds()).padStart(2, '0');
+        var timeStr = yyyy + '년 ' + mm + '월 ' + dd + '일 (' + dayInfo.dayChar + ') ' + hh + ':' + mi + ':' + ss;
+        var periodInfo = getSchedulePeriodStatus(now);
+
+        var authClock = document.getElementById('auth-clock-text');
+        var authBadge = document.getElementById('auth-period-badge');
+        var mainClock = document.getElementById('main-clock-text');
+        var mainBadge = document.getElementById('main-period-badge');
+
+        if (authClock) authClock.textContent = timeStr;
+        if (authBadge) {
+          authBadge.textContent = periodInfo.label;
+          authBadge.className = 'period-badge ' + periodInfo.cls;
+        }
+        if (mainClock) mainClock.textContent = timeStr;
+        if (mainBadge) {
+          mainBadge.textContent = periodInfo.label;
+          mainBadge.className = 'period-badge ' + periodInfo.cls;
+        }
+
+        // 요일 시연 모드 버튼 및 화요일 채플 필 업데이트
+        var modeLabel = state.forceTuesdayDemo ? '⛪ 요일 기준: 화요일 채플 시연 중' : '📅 요일 기준: 실제 요일 자동 감지';
+        var authDayBtn = document.getElementById('auth-day-mode-btn');
+        var mainDayBtn = document.getElementById('main-day-mode-btn');
+        if (authDayBtn) {
+          authDayBtn.textContent = modeLabel;
+          authDayBtn.className = 'util-btn' + (state.forceTuesdayDemo ? ' active-mode' : '');
+        }
+        if (mainDayBtn) {
+          mainDayBtn.textContent = state.forceTuesdayDemo ? '⛪ 화요일 시연 중' : '📅 실제 요일 감지';
+          mainDayBtn.className = 'util-btn' + (state.forceTuesdayDemo ? ' active-mode' : '');
+        }
+
+        var resolved = getResolvedAnnouncement();
+        var authChapelPill = document.getElementById('auth-chapel-status-pill');
+        if (authChapelPill) {
+          authChapelPill.textContent = resolved.tag;
+          authChapelPill.className = 'status-tag ' + resolved.tagCls;
+        }
+
+        var annCard = document.getElementById('announcement-card');
+        var annText = document.getElementById('announcement-text');
+        var annSub = document.getElementById('announcement-subtext');
+        var annTag = document.getElementById('announcement-day-tag');
+        if (annCard && annText && annSub && annTag) {
+          annCard.className = 'announcement-card ' + resolved.cardCls;
+          annText.textContent = resolved.text;
+          annSub.textContent = resolved.sub;
+          annTag.textContent = resolved.tag;
+          annTag.className = 'status-tag ' + resolved.tagCls;
+        }
+      }
+
+      // 회원가입 학번 실시간 분석기
+      function updateSignupIdAnalyzer() {
+        var roleEl = document.getElementById('signup-role');
+        var idInput = document.getElementById('signup-id');
+        var idLabel = document.getElementById('signup-id-label');
+        var box = document.getElementById('student-id-analyzer');
+        var submitBtn = document.getElementById('signup-submit-btn');
+        if (!roleEl || !idInput || !box) return;
+
+        var role = roleEl.value;
+        if (role === 'teacher') {
+          idInput.removeAttribute('maxlength');
+          idInput.placeholder = '교사 아이디 입력 (예: teacher2)';
+          if (idLabel) idLabel.textContent = '교사 아이디';
+          box.style.borderColor = 'var(--primary-border)';
+          box.style.background = 'var(--primary-soft)';
+          box.innerHTML = '👩‍🏫 <strong>1학년 5반 담임/부담임 교사 계정</strong>으로 등록됩니다.';
+          if (submitBtn) submitBtn.textContent = '✅ 교사 계정 회원가입 완료';
+          return;
+        }
+
+        idInput.setAttribute('maxlength', '5');
+        idInput.placeholder = '예: 10525 (1학년 5반 25번)';
+        if (idLabel) idLabel.textContent = '학번 5자리 (앞 OO: 학년 / 3번째 O: 반 / 뒤 OO: 번호)';
+        if (submitBtn) submitBtn.textContent = '✅ 1학년 5반 자동 배정 및 회원가입 완료';
+
+        var val = idInput.value.trim();
+        if (!val) {
+          box.style.borderColor = 'var(--border)';
+          box.style.background = 'var(--surface-alt)';
+          box.innerHTML = '🔍 학번 5자리(예: <strong>10525</strong>)를 입력하면 학년·반·번호를 자동으로 판별해 <strong>1학년 5반</strong>에 배정합니다.';
+          return;
+        }
+        var parsed = parseStudentId(val);
+        if (!parsed.validFormat) {
+          box.style.borderColor = 'var(--warning-border)';
+          box.style.background = 'var(--warning-soft)';
+          box.innerHTML = '⏳ 숫자 5자리(<strong>OOOOO</strong>)를 모두 입력해 주세요. (현재 ' + val.length + '/5자리)';
+          return;
+        }
+        if (parsed.isTargetClass) {
+          box.style.borderColor = 'var(--success-border)';
+          box.style.background = 'var(--success-soft)';
+          box.innerHTML = '✅ <strong>[앞 ' + val.slice(0, 2) + ': ' + parsed.grade + '학년] · [3번째 ' + val.slice(2, 3) + ': ' + parsed.classNum + '반] · [뒤 ' + val.slice(3, 5) + ': ' + parsed.number + '번]</strong><br/>👉 <strong>1학년 5반 (담임 계동진 선생님)</strong>으로 자동 반 배정됩니다!';
+        } else {
+          box.style.borderColor = 'var(--danger-border)';
+          box.style.background = 'var(--danger-soft)';
+          box.innerHTML = '🚫 <strong>[앞 ' + val.slice(0, 2) + ': ' + parsed.grade + '학년] · [3번째 ' + val.slice(2, 3) + ': ' + parsed.classNum + '반] · [뒤 ' + val.slice(3, 5) + ': ' + parsed.number + '번]</strong><br/>현재 시스템은 <strong>1학년 5반(105XX)</strong> 데이터만 연동되어 1학년 5반 학번만 가입 가능합니다.';
+        }
+      }
+
+      // 타이머 제어
+      function stopTimer() {
+        if (timerState.intervalId) {
+          clearInterval(timerState.intervalId);
+          timerState.intervalId = null;
+        }
+        timerState.running = false;
+      }
+
+      function stopNoise() {
+        if (timerState.noiseNode) {
+          try { timerState.noiseNode.disconnect(); } catch (e) {}
+          timerState.noiseNode = null;
+        }
+        if (timerState.audioCtx) {
+          try { timerState.audioCtx.close(); } catch (e) {}
+          timerState.audioCtx = null;
+        }
+        timerState.noiseOn = false;
+      }
+
+      function toggleWhiteNoise() {
+        if (timerState.noiseOn) {
+          stopNoise();
+          showToast('🔇 백색소음을 껐습니다.');
+          renderApp();
+          return;
+        }
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          var ctx = new AudioCtx();
+          var bufferSize = 2 * ctx.sampleRate;
+          var noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          var output = noiseBuffer.getChannelData(0);
+          var lastOut = 0.0;
+          for (var i = 0; i < bufferSize; i++) {
+            var white = Math.random() * 2 - 1;
+            output[i] = (lastOut + (0.02 * white)) / 1.02;
+            lastOut = output[i];
+            output[i] *= 0.25;
+          }
+          var whiteNoise = ctx.createBufferSource();
+          whiteNoise.buffer = noiseBuffer;
+          whiteNoise.loop = true;
+          whiteNoise.connect(ctx.destination);
+          whiteNoise.start(0);
+          timerState.audioCtx = ctx;
+          timerState.noiseNode = whiteNoise;
+          timerState.noiseOn = true;
+          showToast('🎧 집중용 브라운 노이즈(백색소음)를 켰습니다.');
+          renderApp();
+        } catch (e) {
+          showToast('⚠️ 브라우저 오디오 정책으로 소리를 시작할 수 없습니다.');
+        }
+      }
+
+      function completeTimerSession() {
+        stopTimer();
+        var user = getCurrentUser();
+        if (user && user.role === 'student') {
+          ensureUserRecords(user.id);
+          var earnedMins = Math.max(1, Math.round(timerState.durationSec / 60));
+          state.studyLogs[user.id][timerState.subject] = (state.studyLogs[user.id][timerState.subject] || 0) + earnedMins;
+          saveState();
+          showToast('🎉 집중 완료! [' + timerState.subject + '] +' + earnedMins + '분 학습 기록에 누적되었습니다.');
+        }
+        timerState.remainingSec = timerState.durationSec;
+        renderApp();
+      }
+
+      function formatSeconds(sec) {
+        var m = Math.floor(sec / 60);
+        var s = sec % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      // 클립보드 안전 복사 (document.execCommand 기반)
+      function copyTextSafe(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('📋 보고서 내용이 클립보드에 복사되었습니다!');
+        } catch (e) {
+          showToast('⚠️ 복사에 실패했습니다. 텍스트를 직접 선택해 복사해 주세요.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // 계정 전환 공통 처리
+      function loginAsUser(userId) {
+        stopTimer();
+        stopNoise();
+        ensureUserRecords(userId);
+        state.currentUserId = userId;
+        state.activeTab = 0;
+        var dayInfo = getEffectiveDayInfo();
+        state.selectedTeacherDay = dayInfo.weekdayKey;
+        cancelFormState.scope = 'all';
+        cancelFormState.reason = '';
+        saveState();
+        renderApp();
+      }
+
+      // ==========================================
+      // 화면 렌더링 엔진
+      // ==========================================
+      function renderApp() {
+        document.body.classList.toggle('dark', Boolean(state.darkMode));
+        updateClocksAndBanner();
+
+        var user = getCurrentUser();
+        var authScreen = document.getElementById('auth-screen');
+        var appShell = document.getElementById('app-shell');
+
+        if (!user) {
+          authScreen.classList.remove('hidden');
+          appShell.classList.add('hidden');
+          updateSignupIdAnalyzer();
+          return;
+        }
+
+        authScreen.classList.add('hidden');
+        appShell.classList.remove('hidden');
+
+        var students = getStudentUsers();
+        var accBtn = document.getElementById('accounts-util-btn');
+        if (accBtn) accBtn.textContent = '👥 계정 목록 (' + students.length + '명)';
+
+        var userInfoEl = document.getElementById('current-user-info');
+        if (userInfoEl) {
+          if (user.role === 'teacher') {
+            userInfoEl.textContent = '👩‍🏫 1학년 5반 담임교사 [' + user.name + '] 접속 중 (총 학생 ' + students.length + '명)';
+          } else {
+            userInfoEl.textContent = '🎓 1학년 5반 ' + user.id + ' ' + user.name + ' 학생 접속 중';
+          }
+        }
+
+        renderNavTabs(user);
+        renderMainContent(user);
+      }
+
+      function renderNavTabs(user) {
+        var navEl = document.getElementById('main-nav-tabs');
+        if (!navEl) return;
+
+        var pendingPlanners = getStudentUsers().filter(function (s) {
+          ensureUserRecords(s.id);
+          return state.planners[s.id].status === 'pending';
+        }).length;
+        var pendingCancels = state.cancelRequests.length;
+
+        var tabs = [];
+        if (user.role === 'student') {
+          tabs = [
+            { idx: 0, label: '⏱️ 1. 집중 타이머 & 공부 플래너' },
+            { idx: 1, label: '📅 2. 주간 야자 신청 (야자1·2교시)' },
+            { idx: 2, label: '📊 3. 내 학습 통계 & 보고서' },
+            { idx: 3, label: '💌 4. 오늘 야자 빼기 (취소 신청)' }
+          ];
+        } else {
+          tabs = [
+            { idx: 0, label: '📊 1. 전체 대비 야자 출석률 & 신청 허락' + (pendingPlanners > 0 ? '<span class="badge-count">' + pendingPlanners + '</span>' : '') },
+            { idx: 1, label: '📈 2. 학급 야자 통계 & 실적 보고서' },
+            { idx: 2, label: '💌 3. 야자 취소 쪽지 & 화요일 채플 공지' + (pendingCancels > 0 ? '<span class="badge-count">' + pendingCancels + '</span>' : '') }
+          ];
+        }
+
+        if (state.activeTab >= tabs.length) state.activeTab = 0;
+
+        navEl.innerHTML = tabs.map(function (t) {
+          var cls = 'nav-tab' + (state.activeTab === t.idx ? ' active' : '');
+          return '<button type="button" class="' + cls + '" data-action="switch-main-tab" data-tab="' + t.idx + '">' + t.label + '</button>';
+        }).join('');
+      }
+
+      function renderMainContent(user) {
+        var area = document.getElementById('main-content-area');
+        if (!area) return;
+
+        if (user.role === 'student') {
+          if (state.activeTab === 0) area.innerHTML = renderStudentTab0(user);
+          else if (state.activeTab === 1) area.innerHTML = renderStudentTab1(user);
+          else if (state.activeTab === 2) area.innerHTML = renderStudentTab2(user);
+          else area.innerHTML = renderStudentTab3(user);
+        } else {
+          if (state.activeTab === 0) area.innerHTML = renderTeacherTab0();
+          else if (state.activeTab === 1) area.innerHTML = renderTeacherTab1();
+          else area.innerHTML = renderTeacherTab2();
+        }
+      }
+
+      // ==========================================
+      // 학생 화면 4개 탭 (자리 배치도 없음)
+      // ==========================================
+      function renderStudentTab0(user) {
+        ensureUserRecords(user.id);
+        var logs = state.studyLogs[user.id];
+        var todos = state.todos[user.id];
+        var pct = Math.max(0, Math.min(100, Math.round(((timerState.durationSec - timerState.remainingSec) / timerState.durationSec) * 100)));
+
+        var subjectChips = SUBJECTS.map(function (subj) {
+          var active = timerState.subject === subj ? ' active' : '';
+          return '<button type="button" class="chip-btn' + active + '" data-action="select-subject" data-subject="' + subj + '">' + subj + ' (' + (logs[subj] || 0) + '분)</button>';
+        }).join('');
+
+        var presetButtons = [
+          { label: '⚡ 10초 시연', sec: 10 },
+          { label: '25분 뽀모도로', sec: 25 * 60 },
+          { label: '50분 야자 1교시', sec: 50 * 60 }
+        ].map(function (p) {
+          var active = timerState.durationSec === p.sec ? ' active' : '';
+          return '<button type="button" class="chip-btn' + active + '" data-action="set-timer-preset" data-sec="' + p.sec + '">' + p.label + '</button>';
+        }).join('');
+
+        var todoHtml = todos.length === 0
+          ? '<div style="padding:18px; text-align:center; color:var(--text-light); font-size:13px;">등록된 학습 목표가 없습니다. 위에서 할 일을 추가해 보세요!</div>'
+          : todos.map(function (t) {
+              return '<div class="todo-item ' + (t.done ? 'done' : '') + '">' +
+                '<button type="button" class="btn-secondary" style="padding:6px 10px;" data-action="toggle-todo" data-id="' + t.id + '">' + (t.done ? '✅ 완료' : '⬜ 미완') + '</button>' +
+                '<span class="todo-text" style="flex:1; font-size:14px; font-weight:600;">' + escapeHtml(t.text) + '</span>' +
+                '<button type="button" class="util-btn" style="color:var(--danger);" data-action="delete-todo" data-id="' + t.id + '">삭제</button>' +
+                '</div>';
+            }).join('');
+
+        return '<div class="grid-2">' +
+          '<div class="card">' +
+            '<div class="card-title"><span>⏱️ 야자 집중 타이머 (1교시 50분 기준)</span><span class="status-tag tag-info">' + timerState.subject + ' 집중 중</span></div>' +
+            '<p class="card-sub">과목과 시간을 선택한 뒤 타이머를 시작하세요. 완료 시 과목별 누적 공부 시간에 자동 기록됩니다.</p>' +
+            '<div class="chip-row">' + subjectChips + '</div>' +
+            '<div class="chip-row">' + presetButtons + '</div>' +
+            '<div id="timer-clock-face" class="timer-display">' + formatSeconds(timerState.remainingSec) + '</div>' +
+            '<div class="progress-wrap"><div id="timer-progress-bar" class="progress-fill" style="width:' + pct + '%;"></div></div>' +
+            '<div style="display:flex; flex-wrap:wrap; gap:8px;">' +
+              '<button type="button" class="btn-primary" style="flex:1;" data-action="toggle-timer">' + (timerState.running ? '⏸️ 일시정지' : '▶️ 집중 시작') + '</button>' +
+              '<button type="button" class="btn-secondary" data-action="reset-timer">🔄 리셋</button>' +
+              '<button type="button" class="btn-secondary" style="' + (timerState.noiseOn ? 'border-color:var(--primary); color:var(--primary); background:var(--primary-soft);' : '') + '" data-action="toggle-noise">' + (timerState.noiseOn ? '🔊 백색소음 ON' : '🔇 백색소음 OFF') + '</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="card">' +
+            '<div class="card-title"><span>📝 오늘 야자 개인 공부 플래너 (To-Do)</span><span class="status-tag tag-approved">' + todos.filter(function (x) { return x.done; }).length + ' / ' + todos.length + ' 완료</span></div>' +
+            '<p class="card-sub">야자 1교시(18:40~19:30)와 2교시(19:40~20:30) 동안 끝낼 학습 목표를 관리하세요.</p>' +
+            '<div style="display:flex; gap:8px; margin-bottom:14px;">' +
+              '<input type="text" id="new-todo-input" placeholder="예: 영어 단어 30개 암기하기" />' +
+              '<button type="button" class="btn-primary" style="white-space:nowrap;" data-action="add-todo">+ 추가</button>' +
+            '</div>' +
+            '<div>' + todoHtml + '</div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      function renderStudentTab1(user) {
+        ensureUserRecords(user.id);
+        var plan = state.planners[user.id];
+        var statusTag = plan.status === 'approved'
+          ? '<span class="status-tag tag-approved">✅ 계동진 담임선생님 승인 완료</span>'
+          : plan.status === 'pending'
+          ? '<span class="status-tag tag-pending">⏳ 선생님 허락 대기 중</span>'
+          : '<span class="status-tag tag-rejected">❌ 반려됨 (수정 후 재요청)</span>';
+
+        var rows = DAYS.map(function (d) {
+          var dp = plan.days[d];
+          return '<div class="day-plan-card">' +
+            '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">' +
+              '<strong style="font-size:15px;">📌 ' + d + '요일 야간 자율학습</strong>' +
+              '<div style="display:flex; flex-wrap:wrap; gap:8px;">' +
+                '<button type="button" class="period-toggle ' + (dp.p1 ? 'on' : '') + '" data-action="toggle-student-period" data-day="' + d + '" data-period="p1">' + (dp.p1 ? '✅' : '⬜') + ' 야자 1교시 (18:40~19:30)</button>' +
+                '<button type="button" class="period-toggle ' + (dp.p2 ? 'on' : '') + '" data-action="toggle-student-period" data-day="' + d + '" data-period="p2">' + (dp.p2 ? '✅' : '⬜') + ' 야자 2교시 (19:40~20:30)</button>' +
+              '</div>' +
+            '</div>' +
+            '<div style="margin-top:8px;">' +
+              '<input type="text" data-day-note="' + d + '" value="' + escapeHtml(dp.note || '') + '" placeholder="' + d + '요일 학습 계획 또는 불참 사유 입력" />' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        return '<div class="card">' +
+          '<div class="card-title"><span>📅 주간 야자 신청표 (월~금 야자 1·2교시 선택)</span>' + statusTag + '</div>' +
+          '<p class="card-sub">요일별로 참여할 야자 교시를 켜고 끈 뒤 아래 요청 버튼을 누르면 1학년 5반 계동진 담임선생님 화면으로 전달됩니다.</p>' +
+          (plan.teacherNote ? '<div style="padding:10px 14px; border-radius:10px; background:var(--surface-alt); border:1px solid var(--border); font-size:13px; margin-bottom:14px;">💬 <strong>선생님 메모:</strong> ' + escapeHtml(plan.teacherNote) + '</div>' : '') +
+          rows +
+          '<button type="button" class="btn-primary" style="width:100%; margin-top:6px;" data-action="submit-weekly-plan">📨 계동진 담임선생님께 주간 야자 신청 허락 요청하기</button>' +
+        '</div>';
+      }
+
+      function renderStudentTab2(user) {
+        ensureUserRecords(user.id);
+        var logs = state.studyLogs[user.id];
+        var totalMins = 0;
+        SUBJECTS.forEach(function (s) { totalMins += (logs[s] || 0); });
+        var maxMins = Math.max(60, totalMins);
+
+        var bars = SUBJECTS.map(function (s) {
+          var m = logs[s] || 0;
+          var w = Math.round((m / maxMins) * 100);
+          return '<div style="margin-bottom:12px;">' +
+            '<div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:4px;">' +
+              '<span>' + s + '</span><span>' + m + '분</span>' +
+            '</div>' +
+            '<div class="progress-wrap" style="margin:0;"><div class="progress-fill" style="width:' + w + '%;"></div></div>' +
+          '</div>';
+        }).join('');
+
+        var reportText = '[1학년 5반 야자메이트 개인 학습 보고서]\n' +
+          '학번/이름: ' + user.id + ' ' + user.name + '\n' +
+          '총 누적 자기주도 학습 시간: ' + totalMins + '분\n' +
+          SUBJECTS.map(function (s) { return '- ' + s + ': ' + (logs[s] || 0) + '분'; }).join('\n');
+
+        return '<div class="grid-2">' +
+          '<div class="card">' +
+            '<div class="card-title"><span>📊 과목별 누적 학습 시간</span><span class="status-tag tag-info">총 ' + totalMins + '분</span></div>' +
+            '<p class="card-sub">집중 타이머를 완료할 때마다 과목별 시간이 자동으로 누적됩니다.</p>' +
+            bars +
+          '</div>' +
+          '<div class="card">' +
+            '<div class="card-title"><span>📄 생기부·동아리 제출용 학습 요약 보고서</span></div>' +
+            '<p class="card-sub">자동 생성된 활동 보고서를 복사해 활용할 수 있습니다.</p>' +
+            '<textarea rows="9" readonly style="font-size:13px; background:var(--surface-alt); margin-bottom:10px;">' + escapeHtml(reportText) + '</textarea>' +
+            '<button type="button" class="btn-primary" style="width:100%;" data-action="copy-student-report">📋 학습 보고서 클립보드에 복사하기</button>' +
+          '</div>' +
+        '</div>';
+      }
+
+      function renderStudentTab3(user) {
+        ensureUserRecords(user.id);
+        var dayInfo = getEffectiveDayInfo();
+        var todayKey = dayInfo.weekdayKey;
+        var todayPlan = state.planners[user.id].days[todayKey];
+        var hasAnyToday = todayPlan.p1 || todayPlan.p2;
+        var notice = state.studentNotices[user.id];
+
+        var options = [
+          {
+            key: 'all',
+            selCls: 'selected-all',
+            pillBg: 'var(--danger)',
+            title: '🚫 오늘 야자 전체 취소 (1·2교시 모두 빼기)',
+            desc: '야자 1교시(18:40) + 야자 2교시(19:40)를 모두 취소하고 하교합니다.'
+          },
+          {
+            key: 'p1',
+            selCls: 'selected-p1',
+            pillBg: 'var(--warning)',
+            title: '1️⃣ 오늘 야자 1교시만 빼기 (18:40~19:30)',
+            desc: '야자 1교시만 불참하고 2교시(19:40~20:30)에 참여합니다.'
+          },
+          {
+            key: 'p2',
+            selCls: 'selected-p2',
+            pillBg: 'var(--primary)',
+            title: '2️⃣ 오늘 야자 2교시만 빼기 (19:40~20:30)',
+            desc: '야자 1교시(18:40~19:30)까지 참여하고 2교시만 빼고 조퇴합니다.'
+          }
+        ];
+
+        var scopeLabelMap = {
+          all: '오늘 야자 전체 취소 (1·2교시 빼기)',
+          p1: '오늘 야자 1교시만 빼기 (18:40~19:30)',
+          p2: '오늘 야자 2교시만 빼기 (19:40~20:30)'
+        };
+
+        var optionCardsHtml = options.map(function (opt) {
+          var isSel = cancelFormState.scope === opt.key;
+          return '<button type="button" class="cancel-option-bar ' + (isSel ? opt.selCls : '') + '" data-action="select-cancel-scope" data-scope="' + opt.key + '">' +
+            '<div style="display:flex; align-items:center; gap:12px;">' +
+              '<span class="check-circle">' + (isSel ? '✓' : '') + '</span>' +
+              '<div>' +
+                '<div style="font-size:14px; font-weight:800;">' + opt.title + '</div>' +
+                '<div style="font-size:12px; color:var(--text-muted); font-weight:500; margin-top:2px;">' + opt.desc + '</div>' +
+              '</div>' +
+            '</div>' +
+            (isSel ? '<span class="selected-pill" style="background:' + opt.pillBg + '; color:#fff;">✓ 선택됨</span>' : '<span style="font-size:12px; color:var(--text-light);">클릭하여 선택</span>') +
+          '</button>';
+        }).join('');
+
+        var quickReasons = ['🏥 병원 진료 예약', '📚 학원 보강 수업', '👨‍👩‍👧 가족 행사/경조사', '🤒 컨디션 난조/몸살'];
+        var reasonChipsHtml = quickReasons.map(function (r) {
+          var active = cancelFormState.reason === r;
+          return '<button type="button" class="chip-btn ' + (active ? 'active' : '') + '" data-action="pick-cancel-reason" data-reason="' + r + '">' + (active ? '✓ ' : '+ ') + r + '</button>';
+        }).join('');
+
+        var noticeBannerHtml = '';
+        if (notice) {
+          var isOk = notice.approved;
+          noticeBannerHtml = '<div style="padding:14px 16px; border-radius:12px; margin-bottom:14px; border:1.5px solid ' + (isOk ? 'var(--success-border)' : 'var(--danger-border)') + '; background:' + (isOk ? 'var(--success-soft)' : 'var(--danger-soft)') + ';">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+              '<strong style="color:' + (isOk ? 'var(--success)' : 'var(--danger)') + ';">' + (isOk ? '✅ 담임선생님이 야자 빼기 요청을 허락하셨습니다!' : '❌ 담임선생님이 야자 빼기 요청을 거절하셨습니다.') + '</strong>' +
+              '<button type="button" class="util-btn" data-action="dismiss-student-notice">확인 후 닫기</button>' +
+            '</div>' +
+            '<div style="font-size:13px; margin-top:6px;">신청 내용: ' + escapeHtml(notice.scopeLabel) + ' · 선생님 답변: <strong>' + escapeHtml(notice.reply) + '</strong></div>' +
+          '</div>';
+        }
+
+        return '<div class="card">' +
+          '<div class="card-title"><span>💌 선생님 쪽지함 · 오늘 야자 빼기 (취소) 신청</span><span class="status-tag ' + (hasAnyToday ? 'tag-approved' : 'tag-pending') + '">오늘(' + todayKey + '요일) 상태: ' + (todayPlan.p1 && todayPlan.p2 ? '1·2교시 예정' : todayPlan.p1 ? '1교시 예정' : todayPlan.p2 ? '2교시 예정' : '야자 미신청') + '</span></div>' +
+          '<p class="card-sub">오늘 야자를 빼야 할 경우 아래 항목 중 하나를 선택하고 사유를 적어 계동진 담임선생님께 전송하세요.</p>' +
+          noticeBannerHtml +
+          '<div style="font-size:13px; font-weight:800; margin-bottom:8px;">1단계. 취소할 야자 범위 선택 (클릭 시 선택 강조)</div>' +
+          optionCardsHtml +
+          '<div style="font-size:13px; font-weight:800; margin:14px 0 8px;">2단계. 빠른 사유 선택 또는 직접 입력</div>' +
+          '<div class="chip-row">' + reasonChipsHtml + '</div>' +
+          '<textarea id="cancel-reason-input" rows="3" placeholder="담임선생님께 전달할 구체적인 야자 취소 사유를 입력하세요.">' + escapeHtml(cancelFormState.reason) + '</textarea>' +
+          '<div style="margin-top:14px; padding:14px; border-radius:12px; background:var(--primary-soft); border:1.5px solid var(--primary-border);">' +
+            '<div style="font-size:12px; font-weight:800; color:var(--primary); margin-bottom:4px;">📋 전송될 신청서 실시간 요약</div>' +
+            '<div style="font-size:13px;">• 대상 학생: <strong>1학년 5반 ' + user.id + ' ' + user.name + '</strong> (' + todayKey + '요일)</div>' +
+            '<div style="font-size:13px;">• 선택 범위: <strong>' + scopeLabelMap[cancelFormState.scope] + '</strong></div>' +
+            '<div style="font-size:13px;">• 신청 사유: <strong id="cancel-summary-reason">' + escapeHtml(cancelFormState.reason || '(아래 입력창에 사유를 입력해 주세요)') + '</strong></div>' +
+          '</div>' +
+          '<button type="button" class="btn-primary" style="width:100%; margin-top:12px;" data-action="submit-cancel-request">📨 [' + scopeLabelMap[cancelFormState.scope] + '] 담임선생님께 요청 보내기</button>' +
+        '</div>';
+      }
+
+      // ==========================================
+      // 담임교사 화면 3개 탭 (공부 플래너·자리 배치도 없음)
+      // ==========================================
+      function computeDayAttendanceStats(dayKey) {
+        var students = getStudentUsers();
+        var total = students.length;
+        var overallAtt = 0;
+        var p1Att = 0;
+        var p2Att = 0;
+        var appliedCount = 0;
+
+        students.forEach(function (s) {
+          ensureUserRecords(s.id);
+          var dp = state.planners[s.id].days[dayKey];
+          var att = state.planners[s.id].dailyAttendance[dayKey];
+          var isApplied = dp.p1 || dp.p2;
+          if (isApplied) appliedCount++;
+
+          if (att === 'present') {
+            if (isApplied) overallAtt++;
+            if (dp.p1) p1Att++;
+            if (dp.p2) p2Att++;
+          } else if (att === 'early') {
+            // 조퇴 시 1교시 신청자만 1교시 출석 인정
+            if (dp.p1) p1Att++;
+          }
+        });
+
+        var overallPct = total > 0 ? ((overallAtt / total) * 100).toFixed(1) : '0.0';
+        var p1Pct = total > 0 ? ((p1Att / total) * 100).toFixed(1) : '0.0';
+        var p2Pct = total > 0 ? ((p2Att / total) * 100).toFixed(1) : '0.0';
+
+        return {
+          total: total,
+          appliedCount: appliedCount,
+          overallAtt: overallAtt,
+          p1Att: p1Att,
+          p2Att: p2Att,
+          overallPct: overallPct,
+          p1Pct: p1Pct,
+          p2Pct: p2Pct
+        };
+      }
+
+      function renderTeacherTab0() {
+        var dayKey = state.selectedTeacherDay;
+        var stats = computeDayAttendanceStats(dayKey);
+        var students = getStudentUsers();
+
+        var dayChips = DAYS.map(function (d) {
+          var active = dayKey === d ? ' active' : '';
+          return '<button type="button" class="chip-btn' + active + '" data-action="select-teacher-day" data-day="' + d + '">' + d + '요일</button>';
+        }).join('');
+
+        var pendingStudents = students.filter(function (s) {
+          ensureUserRecords(s.id);
+          return state.planners[s.id].status === 'pending';
+        });
+
+        var pendingHtml = '';
+        if (pendingStudents.length > 0) {
+          pendingHtml = '<div class="card" style="border-color:var(--warning-border);">' +
+            '<div class="card-title"><span>🔔 주간 야자 신청 변경 허락 대기 (' + pendingStudents.length + '건)</span></div>' +
+            pendingStudents.map(function (s) {
+              var pl = state.planners[s.id];
+              var summary = DAYS.map(function (d) {
+                var dp = pl.days[d];
+                return d + '(' + (dp.p1 ? '①' : '-') + (dp.p2 ? '②' : '-') + ')';
+              }).join(' · ');
+              return '<div class="student-row">' +
+                '<div><strong>' + s.id + ' ' + s.name + '</strong> <span class="status-tag tag-pending">승인 대기</span><div style="font-size:12px; color:var(--text-muted); margin-top:3px;">' + summary + '</div></div>' +
+                '<div style="display:flex; gap:6px;">' +
+                  '<button type="button" class="btn-success" data-action="approve-weekly-plan" data-userid="' + s.id + '">✅ 허락(승인)</button>' +
+                  '<button type="button" class="btn-danger" data-action="reject-weekly-plan" data-userid="' + s.id + '">❌ 반려</button>' +
+                '</div>' +
+              '</div>';
+            }).join('') +
+          '</div>';
+        }
+
+        var filteredStudents = students.filter(function (s) {
+          if (state.teacherFilterMode === 'applied') {
+            var dp = state.planners[s.id].days[dayKey];
+            return dp.p1 || dp.p2;
+          }
+          return true;
+        });
+
+        var studentRows = filteredStudents.map(function (s) {
+          var pl = state.planners[s.id];
+          var dp = pl.days[dayKey];
+          var att = pl.dailyAttendance[dayKey];
+          var isApplied = dp.p1 || dp.p2;
+          var periodText = (dp.p1 && dp.p2) ? '야자 1·2교시' : dp.p1 ? '야자 1교시만' : dp.p2 ? '야자 2교시만' : '미신청';
+
+          return '<div class="student-row">' +
+            '<div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">' +
+              '<strong>' + s.id + ' ' + s.name + '</strong>' +
+              '<span class="status-tag ' + (isApplied ? 'tag-info' : '') + '" style="' + (!isApplied ? 'background:var(--surface); border:1px solid var(--border); color:var(--text-light);' : '') + '">' + periodText + '</span>' +
+            '</div>' +
+            '<div style="display:flex; gap:5px; flex-wrap:wrap;">' +
+              '<button type="button" class="att-btn ' + (att === 'present' && isApplied ? 'active-present' : '') + '" data-action="set-student-att" data-userid="' + s.id + '" data-status="present">출석</button>' +
+              '<button type="button" class="att-btn ' + (att === 'early' ? 'active-early' : '') + '" data-action="set-student-att" data-userid="' + s.id + '" data-status="early">조퇴</button>' +
+              '<button type="button" class="att-btn ' + (att === 'absent' || !isApplied ? 'active-absent' : '') + '" data-action="set-student-att" data-userid="' + s.id + '" data-status="absent">미입실</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        return pendingHtml +
+          '<div class="card">' +
+            '<div class="card-title"><span>📊 1학년 5반 전체 학생 대비 야자 출석률 현황</span><span class="status-tag tag-info">전체 정원 ' + stats.total + '명 기준</span></div>' +
+            '<p class="card-sub">출석률 계산식: <strong>(야자 출석 인원 ÷ 학급 전체 학생 ' + stats.total + '명) × 100</strong></p>' +
+            '<div class="chip-row">' + dayChips + '</div>' +
+            '<div class="grid-3" style="margin-bottom:16px;">' +
+              '<div class="stat-box">' +
+                '<div style="font-size:12px; font-weight:700; color:var(--text-muted);">전체 대비 종합 야자 출석률 (' + dayKey + ')</div>' +
+                '<div class="stat-num">' + stats.overallPct + '%</div>' +
+                '<div style="font-size:12px; color:var(--text-light);">전체 ' + stats.total + '명 중 ' + stats.overallAtt + '명 출석 (신청 ' + stats.appliedCount + '명)</div>' +
+              '</div>' +
+              '<div class="stat-box">' +
+                '<div style="font-size:12px; font-weight:700; color:var(--text-muted);">야자 1교시 출석률 (18:40~19:30)</div>' +
+                '<div class="stat-num" style="color:var(--success);">' + stats.p1Pct + '%</div>' +
+                '<div style="font-size:12px; color:var(--text-light);">전체 ' + stats.total + '명 중 ' + stats.p1Att + '명 출석</div>' +
+              '</div>' +
+              '<div class="stat-box">' +
+                '<div style="font-size:12px; font-weight:700; color:var(--text-muted);">야자 2교시 출석률 (19:40~20:30)</div>' +
+                '<div class="stat-num" style="color:var(--warning);">' + stats.p2Pct + '%</div>' +
+                '<div style="font-size:12px; color:var(--text-light);">전체 ' + stats.total + '명 중 ' + stats.p2Att + '명 출석</div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px;">' +
+              '<strong style="font-size:14px;">📋 ' + dayKey + '요일 학생별 출결 관리 (' + filteredStudents.length + '명 표시)</strong>' +
+              '<div style="display:flex; gap:6px;">' +
+                '<button type="button" class="chip-btn ' + (state.teacherFilterMode === 'all' ? 'active' : '') + '" data-action="set-teacher-filter" data-filter="all">전체 학생 보기 (' + students.length + '명)</button>' +
+                '<button type="button" class="chip-btn ' + (state.teacherFilterMode === 'applied' ? 'active' : '') + '" data-action="set-teacher-filter" data-filter="applied">야자 신청자만 보기 (' + stats.appliedCount + '명)</button>' +
+              '</div>' +
+            '</div>' +
+            '<div>' + studentRows + '</div>' +
+          '</div>';
+      }
+
+      function renderTeacherTab1() {
+        var students = getStudentUsers();
+        var total = students.length;
+        var daySummaries = DAYS.map(function (d) {
+          var st = computeDayAttendanceStats(d);
+          return '<div style="margin-bottom:12px;">' +
+            '<div style="display:flex; justify-content:space-between; font-size:13px; font-weight:700; margin-bottom:4px;">' +
+              '<span>' + d + '요일 (1교시 ' + st.p1Att + '명 / 2교시 ' + st.p2Att + '명)</span>' +
+              '<span>전체 ' + total + '명 대비 ' + st.overallPct + '%</span>' +
+            '</div>' +
+            '<div class="progress-wrap" style="margin:0;"><div class="progress-fill" style="width:' + st.overallPct + '%;"></div></div>' +
+          '</div>';
+        }).join('');
+
+        var reportText = '[1학년 5반 (담임 계동진) 주간 야간자율학습 운영 보고서]\n' +
+          '학급 정원: 총 ' + total + '명\n' +
+          DAYS.map(function (d) {
+            var st = computeDayAttendanceStats(d);
+            return '- ' + d + '요일: 종합 ' + st.overallAtt + '/' + total + '명 (' + st.overallPct + '%) | 1교시 ' + st.p1Att + '명 (' + st.p1Pct + '%) | 2교시 ' + st.p2Att + '명 (' + st.p2Pct + '%)';
+          }).join('\n');
+
+        return '<div class="grid-2">' +
+          '<div class="card">' +
+            '<div class="card-title"><span>📈 요일별 전체 학생 대비 야자 참여율 비교</span></div>' +
+            '<p class="card-sub">1학년 5반 전체 학생(' + total + '명)을 기준으로 요일별 야자 참여 비율을 보여줍니다.</p>' +
+            daySummaries +
+          '</div>' +
+          '<div class="card">' +
+            '<div class="card-title"><span>📄 학급 야자 출결 통계 보고서</span></div>' +
+            '<p class="card-sub">교무부 제출 및 학급 기록용 요약 보고서를 복사할 수 있습니다.</p>' +
+            '<textarea rows="9" readonly style="font-size:13px; background:var(--surface-alt); margin-bottom:10px;">' + escapeHtml(reportText) + '</textarea>' +
+            '<button type="button" class="btn-primary" style="width:100%;" data-action="copy-teacher-report">📋 학급 통계 보고서 복사하기</button>' +
+          '</div>' +
+        '</div>';
+      }
+
+      function renderTeacherTab2() {
+        var reqs = state.cancelRequests;
+        var inboxHtml = reqs.length === 0
+          ? '<div style="padding:22px; text-align:center; border:1px dashed var(--border-strong); border-radius:12px; color:var(--text-light); font-size:13px;">📭 현재 대기 중인 오늘 야자 빼기(취소) 요청이 없습니다. (처리 완료 시 자동 삭제됩니다)</div>'
+          : reqs.map(function (r) {
+              return '<div style="padding:14px; border:1.5px solid var(--primary-border); border-radius:12px; background:var(--surface-alt); margin-bottom:10px;">' +
+                '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-bottom:6px;">' +
+                  '<strong>📩 ' + r.studentId + ' ' + escapeHtml(r.studentName) + ' (' + r.day + '요일)</strong>' +
+                  '<span class="status-tag tag-pending">' + escapeHtml(r.scopeLabel) + ' · ' + r.createdAt + '</span>' +
+                '</div>' +
+                '<div style="font-size:13px; color:var(--text); margin-bottom:10px;">사유: ' + escapeHtml(r.reason) + '</div>' +
+                '<div style="display:flex; flex-wrap:wrap; gap:8px;">' +
+                  '<input type="text" id="reply-input-' + r.id + '" placeholder="학생에게 전달할 코멘트 (예: 확인했습니다. 조심해서 귀가하세요)" style="flex:1; min-width:200px;" />' +
+                  '<button type="button" class="btn-success" data-action="handle-cancel-request" data-reqid="' + r.id + '" data-decision="approve">✅ 요건 들어주기 (야자 취소 허락)</button>' +
+                  '<button type="button" class="btn-danger" data-action="handle-cancel-request" data-reqid="' + r.id + '" data-decision="reject">❌ 거절하기 (야자 유지)</button>' +
+                '</div>' +
+              '</div>';
+            }).join('');
+
+        // 2단계 화요일 채플 & 공지사항 제어 패널
+        var cur = state.announcement;
+        var draft = state.draftAnnouncement;
+        var hasUnappliedChanges = (cur.mode !== draft.mode) || (cur.customText !== draft.customText) || (cur.isCancelled !== draft.isCancelled);
+
+        function describeAnn(a) {
+          if (a.mode === 'chapel_normal') return '⛪ 화요일 채플 정상 진행 → 야자 정상으로 실시합니다';
+          if (a.mode === 'chapel_cancelled') return '🚫 화요일 채플 미실시 → 금일 야자 미실시합니다';
+          return '📌 직접 입력 공지: ' + (a.customText || '(내용 없음)');
+        }
+
+        return '<div class="card">' +
+            '<div class="card-title"><span>💌 학생 야자 취소(빼기) 요청 쪽지함</span><span class="status-tag tag-info">대기 ' + reqs.length + '건 · 처리 시 자동 삭제</span></div>' +
+            '<p class="card-sub">요건을 들어주면 해당 학생의 당일 야자 일정이 취소되고 <strong>전체 학생 대비 야자 출석률(%)</strong>이 즉시 재계산되며 쪽지는 자동 삭제됩니다.</p>' +
+            inboxHtml +
+          '</div>' +
+          '<div class="card">' +
+            '<div class="card-title"><span>⛪ 화요일 채플(경건회) 연동 및 공지사항 설정 (2단계 확정 방식)</span><span class="status-tag ' + (hasUnappliedChanges ? 'tag-pending' : 'tag-approved') + '">' + (hasUnappliedChanges ? '⚠️ 미적용 변경사항 있음' : '✅ 상단 공지와 동일') + '</span></div>' +
+            '<p class="card-sub">1단계에서 항목을 선택하면 미리보기가 바뀌며, 반드시 2단계 <strong>[✅ 공지사항에 최종 적용하기]</strong> 버튼을 눌러야 상단 배너에 게시됩니다.</p>' +
+            '<div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">' +
+              '<button type="button" class="btn-secondary" style="' + (draft.mode === 'chapel_normal' ? 'border-color:var(--success); background:var(--success-soft); color:var(--success);' : '') + '" data-action="draft-ann-mode" data-mode="chapel_normal">' + (draft.mode === 'chapel_normal' ? '✓ 선택됨 · ' : '') + '⛪ 화요일 채플 실시 (정상으로 실시합니다)</button>' +
+              '<button type="button" class="btn-secondary" style="' + (draft.mode === 'chapel_cancelled' ? 'border-color:var(--danger); background:var(--danger-soft); color:var(--danger);' : '') + '" data-action="draft-ann-mode" data-mode="chapel_cancelled">' + (draft.mode === 'chapel_cancelled' ? '✓ 선택됨 · ' : '') + '🚫 화요일 채플 미실시 (미실시합니다)</button>' +
+              '<button type="button" class="btn-secondary" style="' + (draft.mode === 'custom' ? 'border-color:var(--primary); background:var(--primary-soft); color:var(--primary);' : '') + '" data-action="draft-ann-mode" data-mode="custom">' + (draft.mode === 'custom' ? '✓ 선택됨 · ' : '') + '✏️ 직접 공지 작성</button>' +
+            '</div>' +
+            (draft.mode === 'custom'
+              ? '<div style="margin-bottom:12px;"><input type="text" id="draft-custom-ann-input" value="' + escapeHtml(draft.customText) + '" placeholder="상단 배너에 게시할 공지 문구를 입력하세요" /></div>'
+              : '') +
+            '<div style="padding:12px 14px; border-radius:12px; background:var(--surface-alt); border:1.5px solid ' + (hasUnappliedChanges ? 'var(--warning-border)' : 'var(--border)') + '; margin-bottom:12px; font-size:13px;">' +
+              '<div style="margin-bottom:4px;">• <strong>현재 상단 게시 중:</strong> ' + escapeHtml(describeAnn(cur)) + '</div>' +
+              '<div>• <strong>적용 예정 (미반영):</strong> <span style="color:var(--primary); font-weight:800;">' + escapeHtml(describeAnn(draft)) + '</span></div>' +
+            '</div>' +
+            '<div style="display:flex; flex-wrap:wrap; gap:8px;">' +
+              '<button type="button" class="btn-primary" style="flex:1;" data-action="apply-announcement">✅ 공지사항에 최종 적용하기 (변경사항 반영)</button>' +
+              '<button type="button" class="btn-secondary" data-action="revert-announcement">↩️ 선택 되돌리기</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function renderAccountsModal() {
+        var body = document.getElementById('accounts-list-body');
+        if (!body) return;
+        body.innerHTML = state.users.map(function (u) {
+          var isCur = state.currentUserId === u.id;
+          return '<div class="student-row">' +
+            '<div>' +
+              '<strong>' + (u.role === 'teacher' ? '👩‍🏫 ' : '🎓 ') + u.id + ' ' + escapeHtml(u.name) + '</strong> ' +
+              '<span class="status-tag ' + (u.role === 'teacher' ? 'tag-approved' : 'tag-info') + '">' + escapeHtml(u.classLabel || '1학년 5반') + '</span>' +
+            '</div>' +
+            '<button type="button" class="' + (isCur ? 'btn-secondary' : 'btn-primary') + '" data-action="demo-login" data-userid="' + u.id + '">' + (isCur ? '현재 접속 중' : '🔄 이 계정으로 전환') + '</button>' +
+          '</div>';
+        }).join('');
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // ==========================================
+      // 전역 클릭 이벤트 위임 (모든 버튼 100% 작동 보장)
+      // ==========================================
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        var action = btn.getAttribute('data-action');
+
+        try {
+          if (action === 'switch-auth-mode') {
+            var mode = btn.getAttribute('data-mode');
+            var loginTab = document.getElementById('tab-login-btn');
+            var signupTab = document.getElementById('tab-signup-btn');
+            var loginBox = document.getElementById('login-form-box');
+            var signupBox = document.getElementById('signup-form-box');
+            if (mode === 'login') {
+              loginTab.classList.add('active');
+              signupTab.classList.remove('active');
+              loginBox.classList.remove('hidden');
+              signupBox.classList.add('hidden');
+            } else {
+              signupTab.classList.add('active');
+              loginTab.classList.remove('active');
+              signupBox.classList.remove('hidden');
+              loginBox.classList.add('hidden');
+              updateSignupIdAnalyzer();
+            }
+          }
+
+          else if (action === 'submit-login') {
+            var idVal = (document.getElementById('login-id').value || '').trim();
+            var pwVal = (document.getElementById('login-pw').value || '').trim();
+            var found = null;
+            for (var i = 0; i < state.users.length; i++) {
+              if (state.users[i].id === idVal && state.users[i].pw === pwVal) {
+                found = state.users[i];
+                break;
+              }
+            }
+            if (!found) {
+              showToast('❌ 아이디 또는 비밀번호가 일치하지 않습니다. (기본 PW: 1234)');
+              return;
+            }
+            loginAsUser(found.id);
+            showToast('👋 환영합니다, ' + found.name + '님!');
+          }
+
+          else if (action === 'submit-signup') {
+            var role = document.getElementById('signup-role').value;
+            var sId = (document.getElementById('signup-id').value || '').trim();
+            var sName = (document.getElementById('signup-name').value || '').trim();
+            var sPw = (document.getElementById('signup-pw').value || '').trim();
+
+            if (!sId || !sName || sPw.length < 4) {
+              showToast('⚠️ 아이디(학번), 실명, 4자 이상 비밀번호를 모두 입력해 주세요.');
+              return;
+            }
+            if (state.users.some(function (u) { return u.id === sId; })) {
+              showToast('⚠️ 이미 등록된 아이디(학번)입니다.');
+              return;
+            }
+
+            if (role === 'student') {
+              var parsed = parseStudentId(sId);
+              if (!parsed.validFormat) {
+                showToast('⚠️ 학생 학번은 숫자 5자리(OOOOO)여야 합니다.');
+                return;
+              }
+              if (!parsed.isTargetClass) {
+                showToast('🚫 현재 시스템은 1학년 5반(105XX) 데이터만 연동되어 1학년 5반 학번만 가입 가능합니다.');
+                return;
+              }
+              state.users.push({
+                id: sId,
+                pw: sPw,
+                role: 'student',
+                name: sName,
+                grade: 1,
+                classNum: 5,
+                number: parsed.number,
+                classLabel: '1학년 5반'
+              });
+              ensureUserRecords(sId);
+              saveState();
+              loginAsUser(sId);
+              showToast('🎉 1학년 5반 ' + parsed.number + '번 ' + sName + ' 학생으로 자동 배정 및 로그인되었습니다!');
+            } else {
+              state.users.push({
+                id: sId,
+                pw: sPw,
+                role: 'teacher',
+                name: sName + ' 선생님',
+                classLabel: '1학년 5반 교사'
+              });
+              saveState();
+              loginAsUser(sId);
+              showToast('🎉 1학년 5반 교사 계정으로 가입 및 로그인되었습니다!');
+            }
+          }
+
+          else if (action === 'demo-login') {
+            var targetId = btn.getAttribute('data-userid');
+            document.getElementById('modal-accounts').classList.add('hidden');
+            loginAsUser(targetId);
+            var u = getCurrentUser();
+            if (u) showToast('⚡ [' + u.name + '] 계정으로 전환되었습니다.');
+          }
+
+          else if (action === 'logout') {
+            stopTimer();
+            stopNoise();
+            state.currentUserId = null;
+            saveState();
+            renderApp();
+            showToast('🚪 로그아웃되었습니다.');
+          }
+
+          else if (action === 'toggle-dark') {
+            state.darkMode = !state.darkMode;
+            saveState();
+            renderApp();
+          }
+
+          else if (action === 'toggle-day-sim') {
+            state.forceTuesdayDemo = !state.forceTuesdayDemo;
+            if (state.forceTuesdayDemo) {
+              state.selectedTeacherDay = '화';
+            }
+            saveState();
+            renderApp();
+            showToast(state.forceTuesdayDemo ? '⛪ 화요일 채플 시연 모드를 켰습니다.' : '📅 실제 요일 자동 감지 모드로 전환했습니다.');
+          }
+
+          else if (action === 'open-schedule') {
+            document.getElementById('modal-schedule').classList.remove('hidden');
+          }
+
+          else if (action === 'close-schedule') {
+            document.getElementById('modal-schedule').classList.add('hidden');
+          }
+
+          else if (action === 'open-accounts') {
+            renderAccountsModal();
+            document.getElementById('modal-accounts').classList.remove('hidden');
+          }
+
+          else if (action === 'close-accounts') {
+            document.getElementById('modal-accounts').classList.add('hidden');
+          }
+
+          else if (action === 'reset-all') {
+            stopTimer();
+            stopNoise();
+            var keepUser = state.currentUserId;
+            state = createDefaultState();
+            if (keepUser && state.users.some(function (u) { return u.id === keepUser; })) {
+              state.currentUserId = keepUser;
+            }
+            saveState();
+            renderApp();
+            showToast('🔄 1학년 5반 24명 확정 명단 및 초기 데이터로 복원되었습니다.');
+          }
+
+          else if (action === 'switch-main-tab') {
+            state.activeTab = parseInt(btn.getAttribute('data-tab'), 10) || 0;
+            saveState();
+            renderApp();
+          }
+
+          // 학생 탭 1: 타이머 & 플래너
+          else if (action === 'select-subject') {
+            timerState.subject = btn.getAttribute('data-subject');
+            renderApp();
+          }
+
+          else if (action === 'set-timer-preset') {
+            stopTimer();
+            var sec = parseInt(btn.getAttribute('data-sec'), 10) || 3000;
+            timerState.durationSec = sec;
+            timerState.remainingSec = sec;
+            renderApp();
+          }
+
+          else if (action === 'toggle-timer') {
+            if (timerState.running) {
+              stopTimer();
+              renderApp();
+            } else {
+              timerState.running = true;
+              timerState.intervalId = setInterval(function () {
+                if (timerState.remainingSec > 1) {
+                  timerState.remainingSec--;
+                  var face = document.getElementById('timer-clock-face');
+                  var bar = document.getElementById('timer-progress-bar');
+                  if (face) face.textContent = formatSeconds(timerState.remainingSec);
+                  if (bar) {
+                    var pct = Math.round(((timerState.durationSec - timerState.remainingSec) / timerState.durationSec) * 100);
+                    bar.style.width = pct + '%';
+                  }
+                } else {
+                  completeTimerSession();
+                }
+              }, 1000);
+              renderApp();
+            }
+          }
+
+          else if (action === 'reset-timer') {
+            stopTimer();
+            timerState.remainingSec = timerState.durationSec;
+            renderApp();
+          }
+
+          else if (action === 'toggle-noise') {
+            toggleWhiteNoise();
+          }
+
+          else if (action === 'add-todo') {
+            var uTodo = getCurrentUser();
+            var inp = document.getElementById('new-todo-input');
+            var txt = (inp && inp.value || '').trim();
+            if (!uTodo || !txt) {
+              showToast('⚠️ 추가할 학습 목표를 입력해 주세요.');
+              return;
+            }
+            ensureUserRecords(uTodo.id);
+            state.todos[uTodo.id].push({
+              id: 'todo_' + Date.now(),
+              text: txt,
+              done: false
+            });
+            saveState();
+            renderApp();
+          }
+
+          else if (action === 'toggle-todo') {
+            var uT = getCurrentUser();
+            var tid = btn.getAttribute('data-id');
+            if (!uT) return;
+            state.todos[uT.id].forEach(function (item) {
+              if (item.id === tid) item.done = !item.done;
+            });
+            saveState();
+            renderApp();
+          }
+
+          else if (action === 'delete-todo') {
+            var uD = getCurrentUser();
+            var did = btn.getAttribute('data-id');
+            if (!uD) return;
+            state.todos[uD.id] = state.todos[uD.id].filter(function (item) {
+              return item.id !== did;
+            });
+            saveState();
+            renderApp();
+          }
+
+          // 학생 탭 2: 주간 야자 신청
+          else if (action === 'toggle-student-period') {
+            var uP = getCurrentUser();
+            if (!uP) return;
+            var dKey = btn.getAttribute('data-day');
+            var pKey = btn.getAttribute('data-period');
+            ensureUserRecords(uP.id);
+            state.planners[uP.id].days[dKey][pKey] = !state.planners[uP.id].days[dKey][pKey];
+            var curDayObj = state.planners[uP.id].days[dKey];
+            state.planners[uP.id].dailyAttendance[dKey] = (curDayObj.p1 || curDayObj.p2) ? 'present' : 'absent';
+            saveState();
+            renderApp();
+          }
+
+          else if (action === 'submit-weekly-plan') {
+            var uSub = getCurrentUser();
+            if (!uSub) return;
+            ensureUserRecords(uSub.id);
+            document.querySelectorAll('[data-day-note]').forEach(function (el) {
+              var dk = el.getAttribute('data-day-note');
+              state.planners[uSub.id].days[dk].note = el.value.trim();
+            });
+            state.planners[uSub.id].status = 'pending';
+            saveState();
+            renderApp();
+            showToast('📨 계동진 담임선생님께 주간 야자 신청 허락 요청을 보냈습니다!');
+          }
+
+          // 학생 탭 3: 보고서 복사
+          else if (action === 'copy-student-report') {
+            var uRep = getCurrentUser();
+            if (!uRep) return;
+            var logs = state.studyLogs[uRep.id] || {};
+            var sum = 0;
+            SUBJECTS.forEach(function (s) { sum += (logs[s] || 0); });
+            var txtRep = '[1학년 5반 야자메이트 개인 학습 보고서]\n학번/이름: ' + uRep.id + ' ' + uRep.name + '\n총 누적 시간: ' + sum + '분\n' +
+              SUBJECTS.map(function (s) { return '- ' + s + ': ' + (logs[s] || 0) + '분'; }).join('\n');
+            copyTextSafe(txtRep);
+          }
+
+          // 학생 탭 4: 오늘 야자 빼기 신청
+          else if (action === 'select-cancel-scope') {
+            cancelFormState.scope = btn.getAttribute('data-scope') || 'all';
+            renderApp();
+          }
+
+          else if (action === 'pick-cancel-reason') {
+            cancelFormState.reason = btn.getAttribute('data-reason') || '';
+            renderApp();
+          }
+
+          else if (action === 'submit-cancel-request') {
+            var uCan = getCurrentUser();
+            if (!uCan) return;
+            var reasonInp = document.getElementById('cancel-reason-input');
+            var reasonTxt = (reasonInp ? reasonInp.value : cancelFormState.reason).trim();
+            if (!reasonTxt) {
+              showToast('⚠️ 담임선생님께 전달할 야자 취소 사유를 입력해 주세요.');
+              return;
+            }
+            var dayInfo = getEffectiveDayInfo();
+            var scopeLabels = {
+              all: '오늘 야자 전체 취소 (1·2교시 빼기)',
+              p1: '오늘 야자 1교시만 빼기 (18:40~19:30)',
+              p2: '오늘 야자 2교시만 빼기 (19:40~20:30)'
+            };
+            var now = new Date();
+            var timeLabel = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            state.cancelRequests.push({
+              id: 'req_' + Date.now(),
+              studentId: uCan.id,
+              studentName: uCan.name,
+              day: dayInfo.weekdayKey,
+              scope: cancelFormState.scope,
+              scopeLabel: scopeLabels[cancelFormState.scope],
+              reason: reasonTxt,
+              createdAt: timeLabel
+            });
+            cancelFormState.reason = '';
+            saveState();
+            renderApp();
+            showToast('📨 계동진 담임선생님 쪽지함으로 야자 취소 요청을 보냈습니다!');
+          }
+
+          else if (action === 'dismiss-student-notice') {
+            var uNot = getCurrentUser();
+            if (uNot && state.studentNotices[uNot.id]) {
+              delete state.studentNotices[uNot.id];
+              saveState();
+              renderApp();
+            }
+          }
+
+          // 담임교사 탭 1: 출석률 & 주간 신청 승인
+          else if (action === 'select-teacher-day') {
+            state.selectedTeacherDay = btn.getAttribute('data-day') || '화';
+            saveState();
+            renderApp();
+          }
+
+          else if (action === 'set-teacher-filter') {
+            state.teacherFilterMode = btn.getAttribute('data-filter') || 'all';
+            saveState();
+            renderApp();
+          }
+
+          else if (action === 'set-student-att') {
+            var stuId = btn.getAttribute('data-userid');
+            var stVal = btn.getAttribute('data-status');
+            var dCur = state.selectedTeacherDay;
+            ensureUserRecords(stuId);
+            if (stVal === 'present' && !state.planners[stuId].days[dCur].p1 && !state.planners[stuId].days[dCur].p2) {
+              state.planners[stuId].days[dCur].p1 = true;
+              state.planners[stuId].days[dCur].p2 = true;
+            }
+            state.planners[stuId].dailyAttendance[dCur] = stVal;
+            saveState();
+            renderApp();
+          }
+
+          else if (action === 'approve-weekly-plan') {
+            var appId = btn.getAttribute('data-userid');
+            ensureUserRecords(appId);
+            state.planners[appId].status = 'approved';
+            state.planners[appId].teacherNote = '계동진 담임선생님 허락 완료';
+            saveState();
+            renderApp();
+            showToast('✅ 학생의 주간 야자 신청을 허락(승인)했습니다.');
+          }
+
+          else if (action === 'reject-weekly-plan') {
+            var rejId = btn.getAttribute('data-userid');
+            ensureUserRecords(rejId);
+            state.planners[rejId].status = 'rejected';
+            state.planners[rejId].teacherNote = '일정 재확인 후 다시 제출해 주세요.';
+            saveState();
+            renderApp();
+            showToast('❌ 학생의 주간 야자 신청을 반려했습니다.');
+          }
+
+          // 담임교사 탭 2: 학급 보고서 복사
+          else if (action === 'copy-teacher-report') {
+            var students = getStudentUsers();
+            var total = students.length;
+            var rep = '[1학년 5반 (담임 계동진) 주간 야간자율학습 운영 보고서]\n학급 정원: 총 ' + total + '명\n' +
+              DAYS.map(function (d) {
+                var st = computeDayAttendanceStats(d);
+                return '- ' + d + '요일: 종합 ' + st.overallAtt + '/' + total + '명 (' + st.overallPct + '%) | 1교시 ' + st.p1Att + '명 (' + st.p1Pct + '%) | 2교시 ' + st.p2Att + '명 (' + st.p2Pct + '%)';
+              }).join('\n');
+            copyTextSafe(rep);
+          }
+
+          // 담임교사 탭 3: 야자 취소 요청 처리(처리 즉시 자동 삭제) & 2단계 채플 공지 적용
+          else if (action === 'handle-cancel-request') {
+            var reqId = btn.getAttribute('data-reqid');
+            var decision = btn.getAttribute('data-decision');
+            var reqObj = null;
+            for (var r = 0; r < state.cancelRequests.length; r++) {
+              if (state.cancelRequests[r].id === reqId) {
+                reqObj = state.cancelRequests[r];
+                break;
+              }
+            }
+            if (!reqObj) return;
+
+            var replyEl = document.getElementById('reply-input-' + reqId);
+            var replyText = (replyEl && replyEl.value.trim()) || (decision === 'approve' ? '확인했습니다. 조심해서 귀가하세요.' : '금일은 학급 일정상 야자에 참여해야 합니다.');
+            var approved = decision === 'approve';
+
+            if (approved) {
+              ensureUserRecords(reqObj.studentId);
+              var targetDay = reqObj.day;
+              var dayPlan = state.planners[reqObj.studentId].days[targetDay];
+              if (reqObj.scope === 'all') {
+                dayPlan.p1 = false;
+                dayPlan.p2 = false;
+                state.planners[reqObj.studentId].dailyAttendance[targetDay] = 'absent';
+              } else if (reqObj.scope === 'p1') {
+                dayPlan.p1 = false;
+                if (!dayPlan.p2) state.planners[reqObj.studentId].dailyAttendance[targetDay] = 'absent';
+              } else if (reqObj.scope === 'p2') {
+                dayPlan.p2 = false;
+                if (dayPlan.p1) {
+                  state.planners[reqObj.studentId].dailyAttendance[targetDay] = 'early';
+                } else {
+                  state.planners[reqObj.studentId].dailyAttendance[targetDay] = 'absent';
+                }
+              }
+            }
+
+            // 학생에게 결과 알림 기록
+            state.studentNotices[reqObj.studentId] = {
+              approved: approved,
+              scopeLabel: reqObj.scopeLabel,
+              reply: replyText
+            };
+
+            // 처리 완료된 쪽지 자동 삭제
+            state.cancelRequests = state.cancelRequests.filter(function (item) {
+              return item.id !== reqId;
+            });
+
+            saveState();
+            renderApp();
+            showToast(approved ? '✅ 요건을 들어주어 야자 취소 및 출석률이 반영되었고 쪽지가 자동 삭제되었습니다.' : '❌ 요청을 거절했으며 쪽지가 자동 삭제되었습니다.');
+          }
+
+          else if (action === 'draft-ann-mode') {
+            var dMode = btn.getAttribute('data-mode');
+            state.draftAnnouncement.mode = dMode;
+            state.draftAnnouncement.isCancelled = (dMode === 'chapel_cancelled');
+            saveState();
+            renderApp();
+          }
+
+          else if (action === 'apply-announcement') {
+            var customInp = document.getElementById('draft-custom-ann-input');
+            if (customInp) {
+              state.draftAnnouncement.customText = customInp.value.trim();
+            }
+            state.announcement = Object.assign({}, state.draftAnnouncement);
+            saveState();
+            renderApp();
+            showToast('✅ 선택한 공지사항이 상단 배너에 최종 적용되었습니다!');
+          }
+
+          else if (action === 'revert-announcement') {
+            state.draftAnnouncement = Object.assign({}, state.announcement);
+            saveState();
+            renderApp();
+            showToast('↩️ 선택 사항을 현재 게시 중인 공지 상태로 되돌렸습니다.');
+          }
+        } catch (err) {
+          console.error(err);
+          showToast('⚠️ 작업 처리 중 오류가 발생했습니다.');
+        }
+      });
+
+      // 입력창 실시간 동기화 이벤트
+      document.addEventListener('input', function (e) {
+        if (e.target.id === 'signup-id') {
+          updateSignupIdAnalyzer();
+        } else if (e.target.id === 'cancel-reason-input') {
+          cancelFormState.reason = e.target.value;
+          var sumEl = document.getElementById('cancel-summary-reason');
+          if (sumEl) sumEl.textContent = cancelFormState.reason.trim() || '(아래 입력창에 사유를 입력해 주세요)';
+        } else if (e.target.id === 'draft-custom-ann-input') {
+          state.draftAnnouncement.customText = e.target.value;
+        }
+      });
+
+      document.addEventListener('change', function (e) {
+        if (e.target.id === 'signup-role') {
+          updateSignupIdAnalyzer();
+        }
+      });
+
+      // 초기 실행 및 1초 실시간 시계 가동
+      renderApp();
+      setInterval(updateClocksAndBanner, 1000);
+    })();
+  </script>
+</body>
+</html>
+```
